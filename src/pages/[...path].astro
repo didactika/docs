@@ -1,0 +1,20 @@
+---
+/**
+ * Every page of the site also answers without its language, so an address can be shared without one: `/plugins/local-modoverrides/m503/`
+ * sends the reader to `/es/plugins/local-modoverrides/m503/` or `/en/plugins/local-modoverrides/m503/`, as the home does (see
+ * LanguageRedirect). The pages are the ones in English, the source language, which every other language has, translated or not.
+ */
+import {getCollection} from 'astro:content';
+import LanguageRedirect from '../components/LanguageRedirect.astro';
+
+export async function getStaticPaths() {
+    const pages = (await getCollection('docs')).map((entry) => entry.id).filter((id) => id.startsWith('en/')).map((id) => id.slice(3));
+    // The catalogs of src/pages/[lang], which are not in the collection.
+    const paths = new Set(['plugins', 'packages', ...pages]);
+    return [...paths].filter((path) => path !== '' && path !== '404').map((path) => ({params: {path}, props: {path: `/${path}/`}}));
+}
+
+const {path} = Astro.props as {path: string};
+---
+
+<LanguageRedirect path={path} />

@@ -1,0 +1,40 @@
+---
+/**
+ * An address without a language, such as `/` or `/plugins/local-modoverrides/m503/`: the reader goes to the same page in their language.
+ * The language chosen in the menu wins for 30 days; without it, the first language of the browser the site has; without it, English. The
+ * query and the anchor are kept. Without JavaScript the reader goes to the English page, which is also the canonical one.
+ */
+import {site} from '../lib/site';
+
+interface Props {
+    /** The address of the page without the language, starting and ending with a slash. */
+    path: string;
+}
+
+const {path} = Astro.props;
+const codes = site().languages.map((language) => language.code);
+const english = `/en${path}`;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Didactika Docs</title>
+        <meta name="robots" content="noindex" />
+        <meta http-equiv="refresh" content={`0; url=${english}`} />
+        <link rel="canonical" href={new URL(english, Astro.site).href} />
+        <script is:inline define:vars={{codes, path}}>
+            var wanted = null;
+            // A language chosen in the menu is kept for 30 days; after that the language of the browser decides again.
+            try { var saved = JSON.parse(localStorage.getItem('didactika-lang')); if (saved && Date.now() - saved.at < 2592000000 && codes.indexOf(saved.v) >= 0) { wanted = saved.v; } } catch (error) { /* no storage */ }
+            var browser = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+            for (var i = 0; !wanted && i < browser.length; i++) {
+                var code = String(browser[i]).slice(0, 2).toLowerCase();
+                if (codes.indexOf(code) >= 0) { wanted = code; }
+            }
+            location.replace('/' + (wanted || 'en') + path + location.search + location.hash);
+        </script>
+    </head>
+    <body></body>
+</html>
