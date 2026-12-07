@@ -19,6 +19,10 @@
     {
       "repo": "didactika/moodle-local_extendednav",
       "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-local_modoverrides",
+      "kind": "plugin"
     }
   ]
 }
