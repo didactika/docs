@@ -124,7 +124,9 @@ export default defineConfig({
             ],
             social: [{icon: 'github', label: 'GitHub', href: 'https://github.com/didactika'}],
             customCss: ['./src/styles/didactika.css'],
+            // The previous and next pages are those of the version the reader is in (src/routeData.ts), drawn by Footer.astro.
             pagination: false,
+            routeMiddleware: './src/routeData.ts',
             sidebar,
         }),
     ],
