@@ -1,6 +1,20 @@
 ---
 /**
- * The foot of a page of the documentation. It draws nothing: the site foot is added after the content (see PageFrame.astro), and the
- * pages have no "edit this page" link, no "last updated" and no previous/next, which Starlight would otherwise draw here.
+ * The foot of a page of the documentation: the previous and the next page of the version the reader is in (see src/routeData.ts), and
+ * nothing else. The site foot is added after the content (see PageFrame.astro), and the pages have no "edit this page" link and no "last
+ * updated", which Starlight would otherwise draw here.
  */
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import {t} from '../lib/site';
+
+const {lang, pagination} = Astro.locals.starlightRoute;
+const {prev, next} = pagination;
 ---
+
+{
+    (prev || next) && (
+        <nav class="d-pager" aria-label={t(lang, 'pager')}>
+            <Pagination />
+        </nav>
+    )
+}
