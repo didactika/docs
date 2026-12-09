@@ -23,6 +23,10 @@
     {
       "repo": "didactika/moodle-local_modoverrides",
       "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-local_multidash",
+      "kind": "plugin"
     }
   ]
 }
