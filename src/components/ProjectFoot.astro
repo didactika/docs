@@ -14,7 +14,7 @@ interface Props {
 
 const {lang} = Astro.props;
 const {organisation, founders, contributors, funding} = project();
-const max = 8;
+const max = 3;
 const cofounders = new Set(founders.map((person) => person.login.toLowerCase()));
 const seed = contributors.filter((person) => !cofounders.has(person.login.toLowerCase()));
 const shown = seed.slice(0, max);
