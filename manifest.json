@@ -27,6 +27,10 @@
     {
       "repo": "didactika/moodle-local_multidash",
       "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-repository_multipicker",
+      "kind": "plugin"
     }
   ]
 }
