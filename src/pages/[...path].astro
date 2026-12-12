@@ -10,7 +10,7 @@ import LanguageRedirect from '../components/LanguageRedirect.astro';
 export async function getStaticPaths() {
     const pages = (await getCollection('docs')).map((entry) => entry.id).filter((id) => id.startsWith('en/')).map((id) => id.slice(3));
     // The catalogs of src/pages/[lang], which are not in the collection.
-    const paths = new Set(['plugins', 'packages', ...pages]);
+    const paths = new Set(['plugins', 'packages', 'services', ...pages]);
     return [...paths].filter((path) => path !== '' && path !== '404').map((path) => ({params: {path}, props: {path: `/${path}/`}}));
 }
 

@@ -30,7 +30,7 @@ export interface DirectoryData {
 
 export interface ProductData {
     slug: string;
-    kind: 'plugin' | 'package';
+    kind: 'plugin' | 'package' | 'service';
     repo: string;
     component: string | null;
     title: Record<string, string>;
@@ -122,13 +122,16 @@ export const localised = (texts: Record<string, string>, lang: string): string =
  */
 export function pageIdOf(routeId: string, slug: string, line?: string): string {
     const withoutLanguage = routeId.replace(/^[a-z]{2,3}(?:-[A-Za-z0-9]+)?\//, '');
-    return withoutLanguage.replace(new RegExp(`^(?:plugins|packages)/${slug}(?:/${line ?? ''})?(?:/|$)`), '') || 'index';
+    return withoutLanguage.replace(new RegExp(`^(?:plugins|packages|services)/${slug}(?:/${line ?? ''})?(?:/|$)`), '') || 'index';
 }
 
-export const productsOf =(kind: ProductData['kind']): ProductData[] => site().products.filter((product) => product.kind === kind);
+/** The folder of the addresses of a kind of product. */
+export const kindDir = (kind: ProductData['kind']): string => ({plugin: 'plugins', package: 'packages', service: 'services'})[kind];
+
+export const productsOf = (kind: ProductData['kind']): ProductData[] => site().products.filter((product) => product.kind === kind);
 
 export const latestLine = (product: ProductData): LineData => product.lines.find((line) => line.latest) ?? product.lines[product.lines.length - 1];
 
 /** The address of a product in a language, and in one version of it when a line is given. */
 export const productUrl = (lang: string, product: ProductData, line?: string): string =>
-    `/${lang}/${product.kind === 'plugin' ? 'plugins' : 'packages'}/${product.slug}/${line ? `${line}/` : ''}`;
+    `/${lang}/${kindDir(product.kind)}/${product.slug}/${line ? `${line}/` : ''}`;

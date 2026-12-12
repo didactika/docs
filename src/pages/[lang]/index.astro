@@ -18,6 +18,7 @@ const SHOWN = 3;
 const byChange = (a: {updated?: number}, b: {updated?: number}): number => (b.updated ?? 0) - (a.updated ?? 0);
 const plugins = productsOf('plugin').sort(byChange);
 const packages = productsOf('package').sort(byChange);
+const services = productsOf('service').sort(byChange);
 const featured = data.products[0];
 const stats = {
     products: data.products.length,
@@ -57,6 +58,7 @@ const organised = [
                 <div class="d-hero-chips">
                     <span class="d-chip accent"><MIcon name="extension-rounded" />{t(lang, 'plugins')}</span>
                     <span class="d-chip"><MIcon name="deployed-code-rounded" />{t(lang, 'packages')}</span>
+                    <span class="d-chip"><MIcon name="dns-rounded" />{t(lang, 'services')}</span>
                 </div>
             </div>
         </div>
@@ -112,6 +114,25 @@ const organised = [
             }
         </div>
     </section>
+
+    {
+        services.length > 0 && (
+            <section class="d-section" id="services">
+                <div class="d-wrap">
+                    <div class="d-section-head">
+                        <div>
+                            <h2>{t(lang, 'services')}</h2>
+                            <p>{t(lang, 'servicesLead')}</p>
+                        </div>
+                        {services.length > SHOWN && <a class="d-btn ghost" href={`/${lang}/services/`}>{t(lang, 'viewAll')} <MIcon name="arrow-forward-rounded" /></a>}
+                    </div>
+                    <div class="d-grid">
+                        {services.slice(0, SHOWN).map((product) => <ProductCard lang={lang} product={product} />)}
+                    </div>
+                </div>
+            </section>
+        )
+    }
 
     <section class="d-section" id="organised">
         <div class="d-wrap">

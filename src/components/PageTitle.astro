@@ -5,7 +5,7 @@
  */
 import DirectoryChip from './DirectoryChip.astro';
 import MIcon from './MIcon.astro';
-import {localised, pageIdOf, productUrl, site, t} from '../lib/site';
+import {kindDir, localised, pageIdOf, productUrl, site, t} from '../lib/site';
 
 const route = Astro.locals.starlightRoute;
 const data = route.entry.data as {title: string; description?: string; product?: string; line?: string; provenance?: string; provenanceFrom?: string};
@@ -18,7 +18,7 @@ const section = pageId?.includes('/') ? pageId.split('/')[0] : undefined;
 const isHome = pageId === 'index';
 const lineLabel = (id?: string): string => product?.lines.find((candidate) => candidate.id === id)?.label ?? id ?? '';
 const compared = product !== undefined && product.lines.length > 1;
-const kindLabel = product?.kind === 'plugin' ? t(lang, 'plugins') : t(lang, 'packages');
+const kindLabel = product ? t(lang, kindDir(product.kind)) : '';
 ---
 
 <div class="d-title">
@@ -28,7 +28,7 @@ const kindLabel = product?.kind === 'plugin' ? t(lang, 'plugins') : t(lang, 'pac
                 <span hidden data-pagefind-filter="line[data-value]" data-value={line.id} />
                 <span hidden data-pagefind-filter="latest[data-value]" data-value={String(line.latest)} />
                 <nav class="d-eyebrow" aria-label="Breadcrumb">
-                    <a href={`/${lang}/${product.kind === 'plugin' ? 'plugins' : 'packages'}/`}>{kindLabel}</a>
+                    <a href={`/${lang}/${kindDir(product.kind)}/`}>{kindLabel}</a>
                     <MIcon name="chevron-right-rounded" />
                     <a href={productUrl(lang, product, line.id)}>{localised(product.title, lang)}</a>
                     {section && (
@@ -79,7 +79,7 @@ const kindLabel = product?.kind === 'plugin' ? t(lang, 'plugins') : t(lang, 'pac
                         {t(lang, 'addedIn', {line: line.label})}
                     </span>
                 )}
-                {isHome && <DirectoryChip lang={lang} directory={product.directory} />}
+                {isHome && product.kind === 'plugin' && <DirectoryChip lang={lang} directory={product.directory} />}
             </div>
         )
     }

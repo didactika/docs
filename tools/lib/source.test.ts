@@ -4,7 +4,7 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {after, before, describe, it} from 'node:test';
-import {lineLabel, moodleVersion, readComponent, readProduct, readVersionPhp} from './source.ts';
+import {lineLabel, moodleVersion, readComponent, readPackageJson, readProduct, readVersionPhp} from './source.ts';
 
 const versionPhp = (release: string, low: number, high: number): string =>
     `<?php\n$plugin->version = 2026110700;\n$plugin->release   = '${release}';\n$plugin->supported = [${low}, ${high}];\n`;
@@ -102,5 +102,56 @@ describe('a repository with two lines', () => {
     it('keeps a binary asset byte for byte', () => {
         const asset = readProduct(repo).lines[0].files.get('_assets/shot.png')!;
         assert.equal(Buffer.from(asset, 'latin1').toString('hex'), '89504e470d0a1a0a00ff');
+    });
+});
+
+describe('package.json', () => {
+    it('reads the line of a service or a package from its major version', () => {
+        assert.deepEqual(readPackageJson('{"name": "demo-service", "version": "1.4.2"}'), {id: 'v1', release: '1.4.2', low: 1, high: 1});
+    });
+
+    it('is not a line without a version X.Y.Z', () => {
+        assert.equal(readPackageJson('{"name": "demo-service"}'), undefined);
+        assert.equal(readPackageJson('{"version": "next"}'), undefined);
+        assert.equal(readPackageJson('not json'), undefined);
+    });
+});
+
+describe('the repository of a service', () => {
+    let repo: string;
+    const git = (...args: string[]): string => execFileSync('git', ['-C', repo, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+    const write = (path: string, content: string | Buffer): void => {
+        mkdirSync(dirname(join(repo, path)), {recursive: true});
+        writeFileSync(join(repo, path), content);
+    };
+
+    before(() => {
+        repo = mkdtempSync(join(tmpdir(), 'docs-service-'));
+        git('init', '-q', '-b', 'main');
+        git('config', 'user.name', 'Test');
+        git('config', 'user.email', 'test@example.com');
+        write('package.json', JSON.stringify({name: 'demo-service', version: '1.0.0'}));
+        write('docs/docs.json', JSON.stringify({kind: 'service', slug: 'demo-service', title: {en: 'Demo', es: 'Demo'}, summary: {en: 'A demo.', es: 'Una demo.'}}));
+        write('docs/en/index.md', '---\ntitle: Home\n---\n');
+        write('docs/es/index.md', '---\ntitle: Inicio\n---\n');
+        write('docs/api/openapi.yaml', 'openapi: 3.1.0\n');
+        git('add', '-A');
+        git('commit', '-q', '-m', 'service');
+        git('checkout', '-q', '-b', 'MOODLE_405_STABLE');
+        git('checkout', '-q', 'main');
+    });
+
+    after(() => rmSync(repo, {recursive: true, force: true}));
+
+    it('has one line, main, named after the major version', () => {
+        const product = readProduct(repo);
+        assert.deepEqual(product.lines.map((line) => [line.id, line.branch, line.label, line.release, line.extends]), [['v1', 'main', 'Version 1', '1.0.0', null]]);
+        assert.deepEqual(product.issues, []);
+    });
+
+    it('publishes the contracts of docs/api as files every language shares', () => {
+        const files = readProduct(repo).lines[0].files;
+        assert.equal(files.get('_assets/api/openapi.yaml'), 'openapi: 3.1.0\n');
+        assert.ok(!files.has('api/openapi.yaml'));
     });
 });

@@ -1,6 +1,6 @@
 # Didactika Docs
 
-The documentation portal of Didactika: the Moodle plugins and the npm packages, by version and language. It is published at <https://docs.didactika.org/> (GitHub Pages, from `main`).
+The documentation portal of Didactika: the Moodle plugins, the npm packages and the services, by version and language. It is published at <https://docs.didactika.org/> (GitHub Pages, from `main`).
 
 This repository holds the site, not the documentation. **The documentation of a product lives in the `docs/` folder of its own repository**, next to the code it describes, and is read from there on every build.
 
@@ -15,7 +15,7 @@ tools/sync.ts            resolves every product and writes the pages Starlight b
 src/                     the Starlight site, with the colours and the brand of Didactika
 ```
 
-`npm run build` runs `tools/sync.ts`, which clones or fetches each repository of `manifest.json`, resolves it and writes `src/content/docs/<language>/<plugins|packages>/<slug>/…`. Those folders and `src/data/products.generated.json` are generated and ignored by git.
+`npm run build` runs `tools/sync.ts`, which clones or fetches each repository of `manifest.json`, resolves it and writes `src/content/docs/<language>/<plugins|packages|services>/<slug>/…`. Those folders and `src/data/products.generated.json` are generated and ignored by git.
 
 ### Versions
 
@@ -31,6 +31,8 @@ For a page of a line, the file shown is the one of the most recent line of its c
 | a file with `hidden: true` and a `reason` | the page is removed from that line on |
 
 A later line keeps only what differs; a file identical to the one it would inherit is reported as `redundant-override`.
+
+A package or a service has one line, `main`: its id is the major version of its `package.json` (`1.4.2` is `v1`) and its label "Version 1".
 
 ### Languages
 
@@ -73,10 +75,12 @@ A page is `docs/<language>/<path>.md` in the repository of the product, with a f
 - **Alerts:** write the ones of GitHub (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`). They read well on GitHub and become asides on the site.
 - **Links to other pages of the product:** `[text](page:guides/install)` or `[text](page:guides/install#step-2)`. The link stays in the version and language the reader is in.
 - **Hide a page** a later version inherits: a file at the same path with `hidden: true` and a `reason`.
+- **Sections:** the first folder of a page is its section, shown in this order: `getting-started`, `concepts`, `guides`, `reference`, `studies` (measurements and comparisons behind a decision) and `technical`.
+- **Contracts of a service:** the files of `docs/api/` (`openapi.yaml`, `asyncapi.yaml`) are published as they are; link them as `[OpenAPI document](asset:api/openapi.yaml)`.
 
 ## Adding a product
 
-1. In its repository, add `docs/docs.json` on `main`, and the pages under `docs/en/` and `docs/es/`.
+1. In its repository, add `docs/docs.json` on `main` (`kind` is `plugin`, `package` or `service`), and the pages under `docs/en/` and `docs/es/`.
 2. Add it to `manifest.json`.
 3. Run the build. It reports every missing translation and every file that should not be there.
 

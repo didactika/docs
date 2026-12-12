@@ -27,6 +27,22 @@
     {
       "repo": "didactika/moodle-local_multidash",
       "kind": "plugin"
+    },
+    {
+      "repo": "didactika/file-manager-service",
+      "kind": "service"
+    },
+    {
+      "repo": "didactika/transcription-service",
+      "kind": "service"
+    },
+    {
+      "repo": "didactika/translation-service",
+      "kind": "service"
+    },
+    {
+      "repo": "didactika/captioning-service",
+      "kind": "service"
     }
   ]
 }

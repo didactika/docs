@@ -4,9 +4,9 @@
  * For each product it reads its repository (lib/source.ts), resolves every version and language (lib/resolve.ts) and writes what the
  * site is built from:
  *
- *   src/content/docs/<language>/<plugins|packages>/<slug>/<line>/<page>   one tree for each version
- *   src/content/docs/<language>/<plugins|packages>/<slug>/<page>           the same as the newest version, the address without a version
- *   public/docs-assets/<plugins|packages>/<slug>/<line>/...                the images and files of each version
+ *   src/content/docs/<language>/<plugins|packages|services>/<slug>/<line>/<page>   one tree for each version
+ *   src/content/docs/<language>/<plugins|packages|services>/<slug>/<page>           the same as the newest version, the address without a version
+ *   public/docs-assets/<plugins|packages|services>/<slug>/<line>/...                the images and files of each version
  *   public/product-icons/<slug>.svg                                        the icon of the product
  *   src/data/products.generated.json                                       what the components of the site need to know
  *
@@ -42,7 +42,7 @@ interface Language extends LanguageDef {
 
 interface ManifestProduct {
     repo: string;
-    kind: 'plugin' | 'package';
+    kind: 'plugin' | 'package' | 'service';
 }
 
 interface RoadmapItem {
@@ -56,7 +56,7 @@ const root = resolve(import.meta.dirname, '..');
 const sources = process.env.DOCS_SOURCES ? resolve(process.env.DOCS_SOURCES) : join(root, '.cache', 'sources');
 const content = join(root, 'src', 'content', 'docs');
 const publicDir = join(root, 'public');
-const KIND_DIR = {plugin: 'plugins', package: 'packages'} as const;
+const KIND_DIR = {plugin: 'plugins', package: 'packages', service: 'services'} as const;
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 const languages = readJson<Language[]>(join(root, 'languages.json')).filter((language) => language.enabled);
@@ -162,14 +162,14 @@ function frontmatter(data: Record<string, unknown>, extra: Record<string, unknow
 }
 
 /** The folders the pages of a version are in, in the order the navigation shows them: the usual ones first, then the rest. */
-const USUAL_SECTIONS = ['getting-started', 'concepts', 'guides', 'reference', 'technical'];
+const USUAL_SECTIONS = ['getting-started', 'concepts', 'guides', 'reference', 'studies', 'technical'];
 const sectionsOf = (ids: string[]): string[] =>
     [...new Set(ids.filter((id) => id.includes('/')).map((id) => id.split('/')[0]))].sort((a, b) => {
         const rank = (name: string): number => (USUAL_SECTIONS.includes(name) ? USUAL_SECTIONS.indexOf(name) : USUAL_SECTIONS.length);
         return rank(a) - rank(b) || a.localeCompare(b);
     });
 
-const isText = (path: string): boolean => /\.(?:md|mdx|svg|txt|json|csv|puml)$/.test(path);
+const isText = (path: string): boolean => /\.(?:md|mdx|svg|txt|json|csv|puml|ya?ml)$/.test(path);
 
 const issues: Array<Issue & {product: string}> = [];
 const products: Array<Record<string, unknown>> = [];
@@ -254,7 +254,8 @@ for (const entry of manifest.products) {
         write(join(publicDir, 'product-icons', `${docs.slug}.svg`), product.iconSvg);
     }
 
-    const answer = await directoryOf(product.component, branchesOf(product.lines), docs.directory?.published);
+    // Only plugins are in the Moodle directory.
+    const answer = docs.kind === 'plugin' ? await directoryOf(product.component, branchesOf(product.lines), docs.directory?.published) : {published: false, releases: [], checked: null};
 
     products.push({
         slug: docs.slug,

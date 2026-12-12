@@ -7,7 +7,7 @@
  */
 import {getCollection} from 'astro:content';
 import MIcon from './MIcon.astro';
-import {pageIdOf, productUrl, site, t} from '../lib/site';
+import {kindDir, pageIdOf, productUrl, site, t} from '../lib/site';
 
 interface Props {
     title: string;
@@ -32,7 +32,7 @@ const steps = pages.flatMap((page) => {
         return [];
     }
     const slug = page === 'index' ? '' : page.replace(/\/index$/, '');
-    const wanted = (code: string) => `${code}/${product.kind === "plugin" ? "plugins" : "packages"}/${product.slug}/${line.id}${slug ? `/${slug}` : ""}`;
+    const wanted = (code: string) => `${code}/${kindDir(product.kind)}/${product.slug}/${line.id}${slug ? `/${slug}` : ""}`;
     const entry = entries.find((candidate) => candidate.id === wanted(lang)) ?? entries.find((candidate) => candidate.id === wanted('en'));
     if (!entry) {
         return [];

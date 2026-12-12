@@ -13,7 +13,7 @@ interface Language {
 
 interface Product {
     slug: string;
-    kind: 'plugin' | 'package';
+    kind: 'plugin' | 'package' | 'service';
     title: Record<string, string>;
     lines: Array<{id: string; label: string; latest: boolean; sections: string[]; pageIds: string[]}>;
 }
@@ -36,6 +36,7 @@ const titleCase = (name: string): string => name.replace(/-/g, ' ').replace(/^./
 const kinds = [
     {kind: 'plugin', label: 'Plugins', es: 'Plugins', dir: 'plugins'},
     {kind: 'package', label: 'npm packages', es: 'Paquetes npm', dir: 'packages'},
+    {kind: 'service', label: 'Services', es: 'Servicios', dir: 'services'},
 ] as const;
 
 /**

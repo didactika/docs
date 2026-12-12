@@ -3,6 +3,7 @@
  *
  * A plugin has one line for `main` and one for each `MOODLE_*_STABLE` branch. The id of a line comes from `version.php`: the
  * `$plugin->release` ends in `-m<lowest Moodle version the line supports>` (1.1.1-m405), the rule release.yml already enforces.
+ * A service or a package has one line, `main`, named after the major version of its `package.json` (`v1` for 1.4.2).
  * The files of a line are the ones under `docs/` of its branch. `docs/docs.json`, read from the default branch, describes the
  * product itself.
  *
@@ -15,7 +16,7 @@ import {execFileSync} from 'node:child_process';
 import type {Issue, LineInput} from './resolve.ts';
 
 export interface DocsJson {
-    kind: 'plugin' | 'package';
+    kind: 'plugin' | 'package' | 'service';
     slug: string;
     title: Record<string, string>;
     summary: Record<string, string>;
@@ -28,10 +29,10 @@ export interface DocsJson {
 export interface SourceLine extends LineInput {
     /** Name of the branch the files come from. */
     branch: string;
-    /** `Moodle 4.5 – 5.2`. */
+    /** `Moodle 4.5 – 5.2`, or `Version 1` for a service or a package. */
     label: string;
     release: string;
-    /** Lowest and highest Moodle version the line supports, as in `$plugin->supported` (405, 502). */
+    /** Lowest and highest Moodle version the line supports, as in `$plugin->supported` (405, 502); the major version for a service or a package. */
     low: number;
     high: number;
 }
@@ -83,6 +84,21 @@ export function readVersionPhp(php: string): {id: string; release: string; low: 
     return {id: `m${id}`, release, low: Number(supported[1]), high: Number(supported[2])};
 }
 
+/** Reads the identity of the line of a service or a package from its `package.json`: `1.4.2` is the line `v1`. */
+export function readPackageJson(json: string): {id: string; release: string; low: number; high: number} | undefined {
+    let version: unknown;
+    try {
+        version = (JSON.parse(json) as {version?: unknown}).version;
+    } catch {
+        return undefined;
+    }
+    const major = typeof version === 'string' ? /^(\d+)\.\d+\.\d+/.exec(version)?.[1] : undefined;
+    if (!major || typeof version !== 'string') {
+        return undefined;
+    }
+    return {id: `v${major}`, release: version, low: Number(major), high: Number(major)};
+}
+
 export interface ReadOptions {
     /** Reads a line from another ref than its own branch, to see what is not merged yet: `{main: 'docs/portal-503'}`. */
     refs?: Record<string, string>;
@@ -112,17 +128,21 @@ function branches(repo: string, overrides: Record<string, string> = {}): Map<str
     return found;
 }
 
-/** The files under `docs/` of a ref, by path relative to `docs/`, without `docs.json`. */
+/**
+ * The files under `docs/` of a ref, by path relative to `docs/`, without `docs.json`. The contracts of a service (`docs/api/`) are files
+ * every language shares, so they are read as `_assets/api/` and published for download next to the images.
+ */
 function filesOf(repo: string, ref: string): Map<string, string> {
     const files = new Map<string, string>();
     const names = git(repo, ['ls-tree', '-r', '-z', '--name-only', ref, '--', 'docs']).split('\0').filter(Boolean);
     for (const name of names) {
-        const path = name.slice('docs/'.length);
+        const inDocs = name.slice('docs/'.length);
+        const path = inDocs.startsWith('api/') ? `_assets/${inDocs}` : inDocs;
         if (path === 'docs.json') {
             continue;
         }
         // Binary files are kept as Latin-1 text, which is lossless, and written back the same way.
-        const binary = !/\.(?:md|mdx|svg|txt|json|csv|puml)$/.test(path);
+        const binary = !/\.(?:md|mdx|svg|txt|json|csv|puml|ya?ml)$/.test(path);
         files.set(path, git(repo, ['show', `${ref}:${name}`], binary ? 'latin1' : 'utf8'));
     }
     return files;
@@ -136,12 +156,20 @@ export function readProduct(repo: string, options: ReadOptions = {}): SourceProd
     const docsRaw = defaultRef ? tryGit(repo, ['show', `${defaultRef}:docs/docs.json`]) : undefined;
     const docs = docsRaw ? (JSON.parse(docsRaw) as DocsJson) : null;
 
+    const versioned = docs !== null && docs.kind !== 'plugin';
     const lines: SourceLine[] = [];
     for (const [branch, ref] of found) {
-        const php = tryGit(repo, ['show', `${ref}:version.php`]);
-        const identity = php ? readVersionPhp(php) : undefined;
+        if (versioned && branch !== DEFAULT_BRANCH) {
+            continue;
+        }
+        const manifest = versioned ? tryGit(repo, ['show', `${ref}:package.json`]) : undefined;
+        const php = versioned ? undefined : tryGit(repo, ['show', `${ref}:version.php`]);
+        const identity = versioned ? (manifest ? readPackageJson(manifest) : undefined) : php ? readVersionPhp(php) : undefined;
         if (!identity) {
-            issues.push({level: 'warning', code: 'no-line', line: branch, path: 'version.php', message: `${branch} has no version.php with a $plugin->release ending in -m<version> and a $plugin->supported range. It is not a line.`});
+            const message = versioned
+                ? `${branch} has no package.json with a version X.Y.Z. It is not a line.`
+                : `${branch} has no version.php with a $plugin->release ending in -m<version> and a $plugin->supported range. It is not a line.`;
+            issues.push({level: 'warning', code: 'no-line', line: branch, path: versioned ? 'package.json' : 'version.php', message});
             continue;
         }
         const twin = lines.find((line) => line.id === identity.id);
@@ -154,7 +182,7 @@ export function readProduct(repo: string, options: ReadOptions = {}): SourceProd
             extends: null,
             files: filesOf(repo, ref),
             branch,
-            label: docs?.lines?.[identity.id]?.label ?? lineLabel(identity.low, identity.high),
+            label: docs?.lines?.[identity.id]?.label ?? (versioned ? `Version ${identity.low}` : lineLabel(identity.low, identity.high)),
             release: identity.release,
             low: identity.low,
             high: identity.high,
