@@ -87,13 +87,15 @@ const kindLabel = product ? t(lang, kindDir(product.kind)) : '';
     {
         isHome && product && line && (
             <dl class="d-facts">
-                <div class="d-fact">
-                    <span>{t(lang, 'requires')}</span>
-                    <b>
-                        <MIcon name="school-rounded" />
-                        {line.label}
-                    </b>
-                </div>
+                {product.kind === 'plugin' && (
+                    <div class="d-fact">
+                        <span>{t(lang, 'requires')}</span>
+                        <b>
+                            <MIcon name="school-rounded" />
+                            {line.label}
+                        </b>
+                    </div>
+                )}
                 <div class="d-fact">
                     <span>{t(lang, 'release')}</span>
                     <b>
