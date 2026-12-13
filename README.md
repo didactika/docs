@@ -32,7 +32,7 @@ For a page of a line, the file shown is the one of the most recent line of its c
 
 A later line keeps only what differs; a file identical to the one it would inherit is reported as `redundant-override`.
 
-A package or a service has one line, `main`: its id is the major version of its `package.json` (`1.4.2` is `v1`) and its label "Version 1".
+A package or a service has one line, `main`: its id is the major version of its `package.json` (`1.4.2` is `v1`) and its label the whole version (`v1.4.2`).
 
 ### Languages
 

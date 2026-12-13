@@ -3,7 +3,8 @@
  *
  * A plugin has one line for `main` and one for each `MOODLE_*_STABLE` branch. The id of a line comes from `version.php`: the
  * `$plugin->release` ends in `-m<lowest Moodle version the line supports>` (1.1.1-m405), the rule release.yml already enforces.
- * A service or a package has one line, `main`, named after the major version of its `package.json` (`v1` for 1.4.2).
+ * A service or a package has one line, `main`, whose id is the major version of its `package.json` (`v1` for 1.4.2) and whose
+ * label is the whole version (`v1.4.2`).
  * The files of a line are the ones under `docs/` of its branch. `docs/docs.json`, read from the default branch, describes the
  * product itself.
  *
@@ -29,7 +30,7 @@ export interface DocsJson {
 export interface SourceLine extends LineInput {
     /** Name of the branch the files come from. */
     branch: string;
-    /** `Moodle 4.5 – 5.2`, or `Version 1` for a service or a package. */
+    /** `Moodle 4.5 – 5.2`, or the version of the `package.json` (`v1.4.2`) for a service or a package. */
     label: string;
     release: string;
     /** Lowest and highest Moodle version the line supports, as in `$plugin->supported` (405, 502); the major version for a service or a package. */
@@ -182,7 +183,7 @@ export function readProduct(repo: string, options: ReadOptions = {}): SourceProd
             extends: null,
             files: filesOf(repo, ref),
             branch,
-            label: docs?.lines?.[identity.id]?.label ?? (versioned ? `Version ${identity.low}` : lineLabel(identity.low, identity.high)),
+            label: docs?.lines?.[identity.id]?.label ?? (versioned ? `v${identity.release}` : lineLabel(identity.low, identity.high)),
             release: identity.release,
             low: identity.low,
             high: identity.high,

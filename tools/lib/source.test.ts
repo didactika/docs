@@ -143,9 +143,9 @@ describe('the repository of a service', () => {
 
     after(() => rmSync(repo, {recursive: true, force: true}));
 
-    it('has one line, main, named after the major version', () => {
+    it('has one line, main, numbered by the major version and labelled with the whole version', () => {
         const product = readProduct(repo);
-        assert.deepEqual(product.lines.map((line) => [line.id, line.branch, line.label, line.release, line.extends]), [['v1', 'main', 'Version 1', '1.0.0', null]]);
+        assert.deepEqual(product.lines.map((line) => [line.id, line.branch, line.label, line.release, line.extends]), [['v1', 'main', 'v1.0.0', '1.0.0', null]]);
         assert.deepEqual(product.issues, []);
     });
 
