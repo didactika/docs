@@ -33,6 +33,10 @@
       "kind": "plugin"
     },
     {
+      "repo": "didactika/moodle-mod_smarturl",
+      "kind": "plugin"
+    },
+    {
       "repo": "didactika/file-manager-service",
       "kind": "service"
     },
