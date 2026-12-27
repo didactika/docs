@@ -24,7 +24,6 @@ export interface DocsJson {
     /** Corrections to what is deduced about the lines, by line id. */
     lines?: Record<string, {extends?: string | null; label?: string}>;
     directory?: {published?: boolean | 'auto'; url?: string | null};
-    translations?: {source?: 'l10n' | 'repo'};
 }
 
 export interface SourceLine extends LineInput {
