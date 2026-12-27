@@ -62,6 +62,47 @@ export function resolveAssetLinks(markdown: string, assetBase: string): string {
     return outsideFences(markdown, (text) => text.replace(/asset:([A-Za-z0-9_./-]+)/g, (_, path: string) => `${assetBase}/${path}`));
 }
 
+export interface ImageSize {
+    width: number;
+    height: number;
+}
+
+/** The size of a PNG, read from its header; nothing for any other file. */
+export function pngSize(bytes: Buffer): ImageSize | undefined {
+    if (bytes.length < 24 || bytes.toString('latin1', 0, 8) !== '\x89PNG\r\n\x1a\n') {
+        return undefined;
+    }
+    return {width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20)};
+}
+
+const attribute = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/**
+ * Gives each image of a capture the size it is shown at, so it is never drawn larger than the screen it shows. `sizeOf` says that
+ * size for a path of `asset:`, or nothing for a file that is shown as it is. It covers an image of Markdown and the `img` and
+ * `Screenshot` tags that do not set a width. Code is left as it is. In a `.md` page the image is followed by an empty comment,
+ * because a tag alone on its line would open a block of HTML that takes the next lines with it.
+ */
+export function sizeImages(markdown: string, ext: string, sizeOf: (path: string) => ImageSize | undefined): string {
+    const images = /(`+)[\s\S]*?\1|!\[([^\]]*)\]\(asset:([A-Za-z0-9_./-]+)(?:\s+"([^"]*)")?\)|<(?:img|Screenshot)\s(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+    return outsideFences(markdown, (text) =>
+        text.replace(images, (whole: string, ticks: string | undefined, alt: string | undefined, path: string | undefined, title: string | undefined) => {
+            const file = ticks ? undefined : (path ?? /\ssrc=["']asset:([A-Za-z0-9_./-]+)["']/.exec(whole)?.[1]);
+            const size = file && !/\swidth=/.test(whole) ? sizeOf(file) : undefined;
+            if (!size) {
+                return whole;
+            }
+            const sizes = `width="${size.width}" height="${size.height}"`;
+            if (path === undefined) {
+                return whole.replace(/^<\w+/, (tag) => `${tag} ${sizes}`);
+            }
+            const named = title === undefined ? '' : ` title="${attribute(title)}"`;
+            const img = `<img src="asset:${path}" alt="${attribute(alt ?? '')}"${named} ${sizes} loading="lazy" decoding="async" />`;
+            return ext === '.mdx' ? img : `${img}<!---->`;
+        }),
+    );
+}
+
 /** The components an MDX page may use without importing them, where each comes from, and whether it is a default export. */
 const COMPONENTS: Array<{names: string[]; from: string; named: boolean}> = [
     {names: ['Steps', 'Card', 'CardGrid', 'LinkCard', 'Tabs', 'TabItem', 'Badge', 'FileTree'], from: '@astrojs/starlight/components', named: true},

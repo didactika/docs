@@ -30,7 +30,7 @@ import {existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, wri
 import {dirname, join, resolve} from 'node:path';
 import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
-import {addComponentImports, firstParagraph, resolveRelativeLinks, takeHeading, transformBody} from './lib/markdown.ts';
+import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
 import {parseFrontmatter, resolveProduct, type Issue, type LanguageDef} from './lib/resolve.ts';
 import {readProduct, type DocsJson} from './lib/source.ts';
 
@@ -171,6 +171,16 @@ const sectionsOf = (ids: string[]): string[] =>
 
 const isText = (path: string): boolean => /\.(?:md|mdx|svg|txt|json|csv|puml|ya?ml)$/.test(path);
 
+/**
+ * The size a capture is shown at. A capture is a PNG in the folder of a language (`_assets/<language>/`), taken at twice the size of
+ * the screen it shows; any other image has no size of its own here.
+ */
+function captureSize(assets: Map<string, {content: string}>, path: string): ImageSize | undefined {
+    const asset = languages.some((language) => path.startsWith(`${language.code}/`)) ? assets.get(`_assets/${path}`) : undefined;
+    const size = asset ? pngSize(Buffer.from(asset.content, 'latin1')) : undefined;
+    return size && {width: Math.round(size.width / 2), height: Math.round(size.height / 2)};
+}
+
 const issues: Array<Issue & {product: string}> = [];
 const products: Array<Record<string, unknown>> = [];
 const documented = new Set<string>();
@@ -221,7 +231,7 @@ for (const entry of manifest.products) {
             for (const key of ['id', 'name', 'actor', 'package', 'origin', 'sourceOfTruth', 'requirement', 'includes', 'extends']) {
                 delete data[key];
             }
-            const body = heading.body;
+            const body = sizeImages(heading.body, page.shown.ext, (path) => captureSize(line.assets, path));
             const rewrite = (text: string, to: string): string => resolveRelativeLinks(transformBody(text, to, assetBase), page.id, page.shown.lang, to, assetBase);
             const note =
                 page.status === 'missing' || page.status === 'outdated'
