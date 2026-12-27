@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {addComponentImports, alertsToAsides, resolveAssetLinks, resolvePageLinks, transformBody, resolveRelativeLinks, takeHeading, firstParagraph} from './markdown.ts';
+import {addComponentImports, alertsToAsides, resolveAssetLinks, resolvePageLinks, transformBody, resolveRelativeLinks, takeHeading, firstParagraph, pngSize, sizeImages} from './markdown.ts';
 
 describe('alertsToAsides', () => {
     it('turns an alert of GitHub into an aside of Starlight', () => {
@@ -138,5 +138,37 @@ describe('the pages of a technical model', () => {
     it('describes a page by its first paragraph of prose', () => {
         assert.equal(firstParagraph('| a | b |\n| - | - |\n\nHow it is [built](x.md). Second sentence.'), 'How it is built. Second sentence.');
         assert.equal(firstParagraph('| a |\n'), undefined);
+    });
+});
+
+describe('sizeImages', () => {
+    const sizeOf = (path: string) => (path === 'en/a.png' ? {width: 448, height: 252} : undefined);
+    const img = '<img src="asset:en/a.png" alt="A &quot;b&quot;" width="448" height="252" loading="lazy" decoding="async" />';
+
+    it('gives a capture the size it is shown at, inside its paragraph in Markdown', () => {
+        assert.equal(sizeImages('![A "b"](asset:en/a.png)\nText', '.md', sizeOf), `${img}<!---->\nText`);
+        assert.equal(sizeImages('![A "b"](asset:en/a.png)', '.mdx', sizeOf), img);
+    });
+
+    it('gives the size to an img or a Screenshot that does not set one', () => {
+        assert.equal(sizeImages('<Screenshot src="asset:en/a.png" alt="x" />', '.mdx', sizeOf), '<Screenshot width="448" height="252" src="asset:en/a.png" alt="x" />');
+        const set = '<img src="asset:en/a.png" width="100" />';
+        assert.equal(sizeImages(set, '.md', sizeOf), set);
+    });
+
+    it('leaves other files, links and code as they are', () => {
+        const text = '![d](asset:d.svg) [f](asset:en/a.png) `![x](asset:en/a.png)`\n```\n![x](asset:en/a.png)\n```';
+        assert.equal(sizeImages(text, '.md', sizeOf), text);
+    });
+});
+
+describe('pngSize', () => {
+    it('reads the size of a PNG and of nothing else', () => {
+        const png = Buffer.alloc(24);
+        png.write('\x89PNG\r\n\x1a\n', 'latin1');
+        png.writeUInt32BE(896, 16);
+        png.writeUInt32BE(504, 20);
+        assert.deepEqual(pngSize(png), {width: 896, height: 504});
+        assert.equal(pngSize(Buffer.from('<svg/>')), undefined);
     });
 });

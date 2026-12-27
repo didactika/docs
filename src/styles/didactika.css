@@ -251,6 +251,7 @@ dialog.d-search::backdrop { background: rgb(2 8 10 / 60%); backdrop-filter: blur
 .sl-markdown-content tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 
 .sl-markdown-content img { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.sl-markdown-content video { display: block; width: 100%; height: auto; max-height: min(36rem, 80vh); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); box-shadow: var(--shadow); }
 .sl-markdown-content blockquote { border-inline-start: 3px solid var(--accent); background: var(--panel); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.7rem 1rem; color: var(--muted); }
 
 /* The callouts: a card with a coloured top edge, as in the design system. */
@@ -388,7 +389,7 @@ a.d-chip:hover { color: var(--ink); }
 .d-shot-bar i:nth-child(2) { background: #f4c150; opacity: 0.85; }
 .d-shot-bar i:nth-child(3) { background: #4cc38a; opacity: 0.85; }
 .d-shot-bar span { margin-inline-start: 0.6rem; font: 500 0.72rem var(--mono); color: var(--muted); }
-.d-shot img { display: block; width: 100%; height: auto; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+.d-shot img { display: block; max-width: 100%; height: auto; margin-inline: auto; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
 .d-shot figcaption { padding: 0.7rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 
 /* ------------------------------------------------------------------- home ---- */

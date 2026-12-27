@@ -77,6 +77,8 @@ A page is `docs/<language>/<path>.md` in the repository of the product, with a f
 - **Hide a page** a later version inherits: a file at the same path with `hidden: true` and a `reason`.
 - **Sections:** the first folder of a page is its section, shown in this order: `getting-started`, `concepts`, `guides`, `reference`, `studies` (measurements and comparisons behind a decision) and `technical`.
 - **Contracts of a service:** the files of `docs/api/` (`openapi.yaml`, `asyncapi.yaml`) are published as they are; link them as `[OpenAPI document](asset:api/openapi.yaml)`.
+- **Guides by reader:** the folders `students`, `teachers`, `managers`, `administrators` and `developers` of `guides/` are shown by name, in that order, after the other guides.
+- **Images and videos:** an image is never wider than the text nor than itself. A PNG in `_assets/<language>/` is a capture taken at scale 2 and is shown at half its pixels. A `<video controls src="asset:…">` takes the width of the text.
 
 ## Adding a product
 

@@ -6,11 +6,9 @@
  * @license GPL-3.0-or-later
  */
 
-import {defineRouteMiddleware, type StarlightRouteData} from '@astrojs/starlight/route-data';
+import {defineRouteMiddleware} from '@astrojs/starlight/route-data';
+import {links, tidy, type Entry, type Link} from './lib/sidebar';
 import {productUrl, site, t} from './lib/site';
-
-type Entry = StarlightRouteData['sidebar'][number];
-type Link = Extract<Entry, {type: 'link'}>;
 
 /** The entries of the group that holds the overview of the version: that group is the navigation of the version. */
 function groupOf(entries: Entry[], overview: string): Entry[] | undefined {
@@ -29,31 +27,6 @@ function groupOf(entries: Entry[], overview: string): Entry[] | undefined {
     return undefined;
 }
 
-/**
- * A folder of the technical documentation that holds only one page (the card of a use case) is that page, and the folder of the cards is
- * named in the language of the reader, not by the name of the folder.
- */
-function tidy(entries: Entry[], lang: string): Entry[] {
-    return entries.map((entry) => {
-        if (entry.type !== 'group') {
-            return entry;
-        }
-        const inner = tidy(entry.entries, lang);
-        if (inner.length === 1 && inner[0].type === 'link') {
-            return inner[0];
-        }
-        // The use cases go by their number (UC-002 before UC-010), not by the name of their folder.
-        const number = (item: Entry): number => Number(/^UC-(\d+)/.exec(item.type === 'link' ? item.label : '')?.[1] ?? Infinity);
-        if (inner.length > 1 && inner.every((item) => Number.isFinite(number(item)))) {
-            inner.sort((a, b) => number(a) - number(b));
-        }
-        const key = `tech.${entry.label}`;
-        return {...entry, label: t(lang, key) !== key ? t(lang, key) : entry.label, entries: inner};
-    });
-}
-
-const links = (entries: Entry[]): Link[] => entries.flatMap((entry) => (entry.type === 'link' ? [entry] : links(entry.entries)));
-
 export const onRequest = defineRouteMiddleware((context) => {
     const route = context.locals.starlightRoute;
     const data = route.entry.data as {product?: string; line?: string};
@@ -66,7 +39,7 @@ export const onRequest = defineRouteMiddleware((context) => {
     if (!own) {
         return;
     }
-    route.sidebar = tidy(own, route.lang);
+    route.sidebar = tidy(own, (key) => t(route.lang, key));
     const all = links(route.sidebar);
     let here = all.findIndex((link) => link.isCurrent);
     // The address without a version shows the latest one: its place is the same page in that version, and the reader stays without a

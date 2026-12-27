@@ -11,13 +11,16 @@ interface Props {
     alt: string;
     caption?: string;
     url?: string;
+    /** The size the screen is shown at, when it is smaller than the file (see tools/sync.ts). */
+    width?: number;
+    height?: number;
 }
 
-const {src, alt, caption, url} = Astro.props;
+const {src, alt, caption, url, width, height} = Astro.props;
 ---
 
 <figure class="d-shot not-content">
     <div class="d-shot-bar"><i></i><i></i><i></i>{url && <span>{url}</span>}</div>
-    <img src={src} alt={alt} loading="lazy" decoding="async" />
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
     {caption && <figcaption>{caption}</figcaption>}
 </figure>
