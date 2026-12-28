@@ -41,6 +41,18 @@
       "kind": "package"
     },
     {
+      "repo": "resilientmq/core",
+      "kind": "package"
+    },
+    {
+      "repo": "resilientmq/mongoose-connector",
+      "kind": "package"
+    },
+    {
+      "repo": "resilientmq/prisma-connector",
+      "kind": "package"
+    },
+    {
       "repo": "didactika/file-manager-service",
       "kind": "service"
     },
