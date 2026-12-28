@@ -9,6 +9,7 @@
 
 import {defineRouteMiddleware} from '@astrojs/starlight/route-data';
 import {accentCss} from './lib/accent';
+import {fontPreloads} from './lib/fonts';
 import {links, tidy, type Entry, type Link} from './lib/sidebar';
 import {organisationOf, productUrl, site, t} from './lib/site';
 
@@ -31,6 +32,7 @@ function groupOf(entries: Entry[], overview: string): Entry[] | undefined {
 
 export const onRequest = defineRouteMiddleware((context) => {
     const route = context.locals.starlightRoute;
+    route.head.push(...fontPreloads.map((attrs) => ({tag: 'link' as const, attrs})));
     const data = route.entry.data as {product?: string; line?: string};
     const product = site().products.find((candidate) => candidate.slug === data.product);
     if (!product || !data.line) {
@@ -58,6 +60,9 @@ export const onRequest = defineRouteMiddleware((context) => {
     const latest = here < 0 && path.startsWith(unversioned) && !path.startsWith(versioned);
     if (latest) {
         here = all.findIndex((link) => link.href === versioned + path.slice(unversioned.length));
+    }
+    if (latest && here >= 0) {
+        all[here].isCurrent = true;
     }
     const at = (index: number): Link | undefined =>
         here < 0 || !all[index] ? undefined : latest ? {...all[index], href: unversioned + all[index].href.slice(versioned.length)} : all[index];

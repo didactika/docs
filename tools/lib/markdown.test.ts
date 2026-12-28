@@ -172,3 +172,18 @@ describe('pngSize', () => {
         assert.equal(pngSize(Buffer.from('<svg/>')), undefined);
     });
 });
+
+describe('sizeImages by the address of the assets', () => {
+    const sizeOf = (path: string) => (path === 'en/technical/model.svg' ? {width: 800, height: 600} : undefined);
+    const base = '/docs-assets/plugins/demo/m405';
+
+    it('gives a diagram linked by a relative path its own size', () => {
+        const sized = sizeImages(`![Model](${base}/en/technical/model.svg)`, '.mdx', sizeOf, `${base}/`);
+        assert.equal(sized, `<img src="${base}/en/technical/model.svg" alt="Model" width="800" height="600" loading="lazy" decoding="async" />`);
+    });
+
+    it('leaves alone an image of unknown size or of another address', () => {
+        const text = `![a](${base}/en/other.svg)\n![b](https://example.org/technical/model.svg)`;
+        assert.equal(sizeImages(text, '.md', sizeOf, `${base}/`), text);
+    });
+});

@@ -92,33 +92,33 @@ const icon = product ? iconOf(product) : null;
             <dl class="d-facts">
                 {product.kind === 'plugin' && (
                     <div class="d-fact">
-                        <span>{t(lang, 'requires')}</span>
-                        <b>
+                        <dt>{t(lang, 'requires')}</dt>
+                        <dd>
                             <MIcon name="school-rounded" />
                             {line.label}
-                        </b>
+                        </dd>
                     </div>
                 )}
                 <div class="d-fact">
-                    <span>{t(lang, 'release')}</span>
-                    <b>
+                    <dt>{t(lang, 'release')}</dt>
+                    <dd>
                         <MIcon name="sell-rounded" />
                         {line.release}
-                    </b>
+                    </dd>
                 </div>
                 <div class="d-fact">
-                    <span>{t(lang, 'versions')}</span>
-                    <b>
+                    <dt>{t(lang, 'versions')}</dt>
+                    <dd>
                         <MIcon name="layers-rounded" />
                         {product.lines.length}
-                    </b>
+                    </dd>
                 </div>
                 <div class="d-fact">
-                    <span>{t(lang, 'repository')}</span>
-                    <b>
+                    <dt>{t(lang, 'repository')}</dt>
+                    <dd>
                         <MIcon name="code-rounded" />
                         <a href={`https://github.com/${product.repo}`}>{product.repo.split('/')[1].replace(/^moodle-/, '')}</a>
-                    </b>
+                    </dd>
                 </div>
             </dl>
         )

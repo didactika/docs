@@ -6,6 +6,7 @@
 import '../styles/didactika.css';
 import ProjectFoot from '../components/ProjectFoot.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import {fontPreloads} from '../lib/fonts';
 import {site, t} from '../lib/site';
 
 interface Props {
@@ -25,6 +26,7 @@ const language = site().languages.find((candidate) => candidate.code === lang);
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
+        {fontPreloads.map((attributes) => <link {...attributes} />)}
         <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />

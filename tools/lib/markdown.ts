@@ -78,16 +78,19 @@ export function pngSize(bytes: Buffer): ImageSize | undefined {
 const attribute = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /**
- * Gives each image of a capture the size it is shown at, so it is never drawn larger than the screen it shows. `sizeOf` says that
- * size for a path of `asset:`, or nothing for a file that is shown as it is. It covers an image of Markdown and the `img` and
- * `Screenshot` tags that do not set a width. Code is left as it is. In a `.md` page the image is followed by an empty comment,
+ * Gives each image the size it takes, so the page keeps its room before the image arrives: the size a capture is shown at, so it is
+ * never drawn larger than the screen it shows, or else the size of the file. `sizeOf` says that size for a path after `prefix`
+ * (`asset:`, or the address of the assets), or nothing for a file whose size is unknown. It covers an image of Markdown and the
+ * `img` and `Screenshot` tags that do not set a width. Code is left as it is. In a `.md` page the image is followed by an empty comment,
  * because a tag alone on its line would open a block of HTML that takes the next lines with it.
  */
-export function sizeImages(markdown: string, ext: string, sizeOf: (path: string) => ImageSize | undefined): string {
-    const images = /(`+)[\s\S]*?\1|!\[([^\]]*)\]\(asset:([A-Za-z0-9_./-]+)(?:\s+"([^"]*)")?\)|<(?:img|Screenshot)\s(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+export function sizeImages(markdown: string, ext: string, sizeOf: (path: string) => ImageSize | undefined, prefix = 'asset:'): string {
+    const start = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const images = new RegExp(`(\`+)[\\s\\S]*?\\1|!\\[([^\\]]*)\\]\\(${start}([A-Za-z0-9_./-]+)(?:\\s+"([^"]*)")?\\)|<(?:img|Screenshot)\\s(?:[^>"']|"[^"]*"|'[^']*')*>`, 'g');
+    const source = new RegExp(`\\ssrc=["']${start}([A-Za-z0-9_./-]+)["']`);
     return outsideFences(markdown, (text) =>
         text.replace(images, (whole: string, ticks: string | undefined, alt: string | undefined, path: string | undefined, title: string | undefined) => {
-            const file = ticks ? undefined : (path ?? /\ssrc=["']asset:([A-Za-z0-9_./-]+)["']/.exec(whole)?.[1]);
+            const file = ticks ? undefined : (path ?? source.exec(whole)?.[1]);
             const size = file && !/\swidth=/.test(whole) ? sizeOf(file) : undefined;
             if (!size) {
                 return whole;
@@ -97,7 +100,7 @@ export function sizeImages(markdown: string, ext: string, sizeOf: (path: string)
                 return whole.replace(/^<\w+/, (tag) => `${tag} ${sizes}`);
             }
             const named = title === undefined ? '' : ` title="${attribute(title)}"`;
-            const img = `<img src="asset:${path}" alt="${attribute(alt ?? '')}"${named} ${sizes} loading="lazy" decoding="async" />`;
+            const img = `<img src="${prefix}${path}" alt="${attribute(alt ?? '')}"${named} ${sizes} loading="lazy" decoding="async" />`;
             return ext === '.mdx' ? img : `${img}<!---->`;
         }),
     );

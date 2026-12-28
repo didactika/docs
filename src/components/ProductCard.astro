@@ -17,9 +17,11 @@ interface Props {
     product?: ProductData;
     /** A product that is not documented yet. */
     soon?: Soon;
+    /** The level of the title, under the heading the card is listed below. */
+    heading?: 'h2' | 'h3';
 }
 
-const {lang, product, soon} = Astro.props;
+const {lang, product, soon, heading: Heading = 'h3'} = Astro.props;
 const title = localised((product ?? soon!).title, lang);
 const summary = localised((product ?? soon!).summary, lang);
 const href = product ? productUrl(lang, product) : undefined;
@@ -37,7 +39,7 @@ const fallbackIcon = product?.kind === 'service' ? 'dns-rounded' : product?.kind
         </span>
         <div>
             {organization && <span class="d-product-org">{organization.name}</span>}
-            <h3>{title}</h3>
+            <Heading>{title}</Heading>
             <code>{code}</code>
         </div>
     </div>

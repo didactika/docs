@@ -65,8 +65,6 @@
   "orgGuidesText": "Una tarea por página, con las pantallas que verás y el resultado que debes obtener.",
   "orgReferenceTitle": "Referencia",
   "orgReferenceText": "Cada ajuste, capacidad, evento y función del servicio web, tal como los define el plugin.",
-  "versionsTitle": "Elige la versión que usas",
-  "versionsText": "Cada plugin tiene una documentación para cada línea de Moodle que soporta. Una línea más nueva conserva lo que comparte con la anterior y cambia solo lo que difiere, y el selector de versión de la cabecera te mueve entre ellas.",
   "browseAll": "Ver todos los {kind}",
   "noProducts": "Todavía no hay productos aquí.",
   "inheritedFrom": "Heredada de {line}",

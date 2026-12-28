@@ -28,6 +28,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
+import sharp from 'sharp';
 import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
 import {organisationOfRepo, parseOrganizations} from './lib/organizations.ts';
@@ -188,6 +189,22 @@ function captureSize(assets: Map<string, {content: string}>, path: string): Imag
     return size && {width: Math.round(size.width / 2), height: Math.round(size.height / 2)};
 }
 
+/** The size of each image among the assets of a version, by its path under the address of those assets. */
+async function imageSizes(assets: Map<string, {content: string}>): Promise<Map<string, ImageSize>> {
+    const sizes = new Map<string, ImageSize>();
+    for (const [path, asset] of assets) {
+        if (!/\.(?:svg|png|webp|jpe?g|gif)$/.test(path)) {
+            continue;
+        }
+        // An image that cannot be read is left without a size; the browser still shows it.
+        const {width, height} = await sharp(Buffer.from(asset.content, isText(path) ? 'utf8' : 'latin1'), {limitInputPixels: false}).metadata().catch(() => ({width: 0, height: 0}));
+        if (width && height) {
+            sizes.set(path.replace(/^_assets\//, ''), {width, height});
+        }
+    }
+    return sizes;
+}
+
 const issues: Array<Issue & {product: string}> = [];
 const products: Array<Record<string, unknown>> = [];
 const documented = new Set<string>();
@@ -229,6 +246,9 @@ for (const entry of manifest.products) {
             write(join(publicDir, 'docs-assets', kindDir, docs.slug, line.id, path.replace(/^_assets\//, '')), Buffer.from(asset.content, isText(path) ? 'utf8' : 'latin1'));
         }
 
+        const sizes = await imageSizes(line.assets);
+        const sizeOf = (path: string): ImageSize | undefined => captureSize(line.assets, path) ?? sizes.get(path);
+
         for (const page of line.pages) {
             const parsed = parseFrontmatter(page.shown.content);
             // A page that starts with a heading (a README, a card of a technical model) is titled by it.
@@ -244,8 +264,10 @@ for (const entry of manifest.products) {
             for (const key of ['id', 'name', 'actor', 'package', 'origin', 'sourceOfTruth', 'requirement', 'includes', 'extends']) {
                 delete data[key];
             }
-            const body = sizeImages(heading.body, page.shown.ext, (path) => captureSize(line.assets, path));
-            const rewrite = (text: string, to: string): string => resolveRelativeLinks(transformBody(text, to, assetBase), page.id, page.shown.lang, to, assetBase);
+            const body = sizeImages(heading.body, page.shown.ext, sizeOf);
+            // The images a page points at by a relative path have their address only once the links are resolved.
+            const rewrite = (text: string, to: string): string =>
+                sizeImages(resolveRelativeLinks(transformBody(text, to, assetBase), page.id, page.shown.lang, to, assetBase), page.shown.ext, sizeOf, `${assetBase}/`);
             const note =
                 page.status === 'missing' || page.status === 'outdated'
                     ? {content: ui(page.lang, page.status === 'missing' ? 'translationMissing' : 'translationOutdated', {language: languages.find((l) => l.code === page.lang)!.name})}
