@@ -22,12 +22,12 @@ const packages = productsOf('package');
                 <MIcon name="chevron-right-rounded" />
                 <span>{t(lang, 'packages')}</span>
             </nav>
-            <h2 style="margin-top:0.6rem;font-size:2.4rem">{t(lang, 'packages')}</h2>
+            <h1 style="margin-top:0.6rem;font-size:2.4rem">{t(lang, 'packages')}</h1>
             <p>{t(lang, 'packagesDescription')}</p>
             {
                 packages.length > 0 ? (
                     <div class="d-grid">
-                        {packages.map((product) => <ProductCard lang={lang} product={product} />)}
+                        {packages.map((product) => <ProductCard lang={lang} heading="h2" product={product} />)}
                     </div>
                 ) : (
                     <div class="d-empty">

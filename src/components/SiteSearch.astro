@@ -16,7 +16,7 @@ interface Props {
 const {lang, line} = Astro.props;
 ---
 
-<button type="button" class="d-search-btn" data-open-search aria-haspopup="dialog" aria-label={t(lang, 'searchLabel')}>
+<button type="button" class="d-search-btn" data-open-search aria-haspopup="dialog">
     <MIcon name="search-rounded" />
     <span>{t(lang, 'search')}</span>
     <kbd class="d-kbd">Ctrl K</kbd>

@@ -39,7 +39,7 @@ const logo = '/brand/didactika-logo.png';
 ---
 
 <div class="d-head">
-    <a class="d-brand" href={`/${lang}/`} aria-label="Didactika Docs">
+    <a class="d-brand" href={`/${lang}/`}>
         <Logo />
         <span class="d-wordmark"><b>Didactika Docs</b><small>{t(lang, 'brandBy')}</small></span>
     </a>
@@ -69,7 +69,7 @@ const logo = '/brand/didactika-logo.png';
         {
             product && current && (
                 <details class="d-dd">
-                    <summary aria-label={t(lang, 'version')}>
+                    <summary aria-label={`${t(lang, 'version')}: ${current.label}`}>
                         <MIcon name="call-split-rounded" />
                         {current.label}
                         <MIcon name="expand-more-rounded" />

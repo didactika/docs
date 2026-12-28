@@ -77,7 +77,7 @@ const avatar = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}s
                     <span class="d-collabs-label">{t(lang, 'associated')}</span>
                     {organizations.map((associate) => (
                         <a href={associate.url}>
-                            <img src={associate.mark} alt="" loading="lazy" />
+                            <img src={associate.mark} alt="" width="32" height="24" loading="lazy" />
                             {associate.name}
                         </a>
                     ))}
@@ -104,17 +104,4 @@ const avatar = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}s
 
 <script>
     import '../scripts/people.ts';
-</script>
-
-<script is:inline>
-    // The table of contents of a page is fixed at the right; where the foot comes up, it gives way instead of staying on top of it.
-    (function () {
-        var foot = document.querySelector('.d-footer');
-        if (!foot) { return; }
-        var root = document.documentElement;
-        var update = function () { root.style.setProperty('--d-foot-overlap', Math.max(0, window.innerHeight - foot.getBoundingClientRect().top) + 'px'); };
-        window.addEventListener('scroll', update, {passive: true});
-        window.addEventListener('resize', update);
-        update();
-    })();
 </script>

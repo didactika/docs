@@ -65,8 +65,6 @@
   "orgGuidesText": "One task per page, with the screens you will see and the result you should get.",
   "orgReferenceTitle": "Reference",
   "orgReferenceText": "Every setting, capability, event and web-service function, exactly as the plugin defines it.",
-  "versionsTitle": "Pick the version you run",
-  "versionsText": "Each plugin has one documentation for every line of Moodle it supports. A newer line keeps what it shares with the older one and changes only what differs, and the version selector of the header moves you between them.",
   "browseAll": "Browse all {kind}",
   "noProducts": "There are no products here yet.",
   "inheritedFrom": "Inherited from {line}",

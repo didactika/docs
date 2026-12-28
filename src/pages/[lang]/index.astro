@@ -5,7 +5,7 @@ import Logo from '../../components/Logo.astro';
 import MIcon from '../../components/MIcon.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Landing from '../../layouts/Landing.astro';
-import {localised, productUrl, productsOf, site, t} from '../../lib/site';
+import {localised, productsOf, site, t} from '../../lib/site';
 
 export function getStaticPaths() {
     return site().languages.map((language) => ({params: {lang: language.code}}));
@@ -21,7 +21,6 @@ const plugins = productsOf('plugin').sort(byChange);
 const packages = productsOf('package').sort(byChange);
 const services = productsOf('service').sort(byChange);
 const own = data.products.filter((product) => !product.organization);
-const featured = own[0];
 const stats = {
     products: data.products.length,
     versions: data.products.reduce((sum, product) => sum + product.lines.length, 0),
@@ -156,25 +155,4 @@ const organized = [
         </div>
     </section>
 
-    <section class="d-band">
-        <div class="d-wrap d-band-in single">
-            <div>
-                <h2>{t(lang, 'versionsTitle')}</h2>
-                <p>{t(lang, 'versionsText')}</p>
-                {
-                    featured && (
-                        <div class="d-pillrow">
-                            {[...featured.lines].reverse().map((line) => (
-                                <a class="d-pill" href={productUrl(lang, featured, line.id)}>
-                                    <MIcon name="call-split-rounded" />
-                                    {line.label}
-                                    <small>{line.release}</small>
-                                </a>
-                            ))}
-                        </div>
-                    )
-                }
-            </div>
-        </div>
-    </section>
 </Landing>

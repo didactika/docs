@@ -22,7 +22,7 @@ const filterable = languages.length > 6;
 ---
 
 <details class="d-dd d-lang" data-lang-menu>
-    <summary aria-label={t(lang, 'language')} title={t(lang, 'language')}>
+    <summary aria-label={`${t(lang, 'language')}: ${lang.toUpperCase()}`} title={t(lang, 'language')}>
         <MIcon name="translate-rounded" />
         <span class="d-code">{lang.toUpperCase()}</span>
         <MIcon name="expand-more-rounded" />

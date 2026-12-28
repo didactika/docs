@@ -1,7 +1,8 @@
 ---
 /**
- * The frame of a page of the documentation: Starlight's own, with the foot of the site added after the content, so it takes the whole width
- * of the page and not the column of the text (see ProjectFoot.astro).
+ * The frame of a page of the documentation: Starlight's own, followed by the foot of the site. The foot is outside the frame, so it takes
+ * the whole width of the window below the navigation, the text and the table of contents, as on the home (see the shell in
+ * src/styles/didactika.css).
  */
 import Default from '@astrojs/starlight/components/PageFrame.astro';
 import ProjectFoot from './ProjectFoot.astro';
@@ -14,5 +15,5 @@ const data = route.entry.data as {product?: string; line?: string};
     <slot name="header" slot="header" />
     <slot name="sidebar" slot="sidebar" />
     <slot />
-    <ProjectFoot lang={route.lang} productSlug={data.product} line={data.line} />
 </Default>
+<ProjectFoot lang={route.lang} productSlug={data.product} line={data.line} />
