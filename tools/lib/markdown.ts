@@ -118,17 +118,19 @@ const COMPONENTS: Array<{names: string[]; from: string; named: boolean}> = [
 
 /** Adds, before the content of an MDX page, the imports of the components it uses. */
 export function addComponentImports(mdx: string): string {
-    const imports: string[] = [];
+    const found = new Set<string>();
     outsideFences(mdx, (text) => {
-        for (const {names, from, named} of COMPONENTS) {
-            const used = names.filter((name) => new RegExp(`<${name}[\\s/>]`).test(text));
-            if (used.length === 0) {
-                continue;
+        for (const name of COMPONENTS.flatMap(({names}) => names)) {
+            if (new RegExp(`<${name}[\\s/>]`).test(text)) {
+                found.add(name);
             }
-            // A component of the site is imported by itself; the ones of Starlight, together.
-            imports.push(...(named ? [`import {${used.join(', ')}} from '${from}';`] : used.map((name) => `import ${name} from '${from}';`)));
         }
         return text;
+    });
+    const imports = COMPONENTS.flatMap(({names, from, named}) => {
+        const used = names.filter((name) => found.has(name));
+        // A component of the site is imported by itself; the ones of Starlight, together.
+        return named && used.length > 0 ? [`import {${used.join(', ')}} from '${from}';`] : used.map((name) => `import ${name} from '${from}';`);
     });
     if (imports.length === 0) {
         return mdx;

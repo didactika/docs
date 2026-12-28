@@ -20,6 +20,8 @@
  *   DOCS_REFS      JSON that reads a line from another ref than its branch, to preview what is not merged yet:
  *                  {"didactika/moodle-local_x": {"main": "docs/portal", "MOODLE_405_STABLE": "docs/portal-405"}}
  *                  The same JSON in preview.refs.json (ignored by git) is read when the variable is not set.
+ *   DOCS_WORKTREES comma-separated `owner/repo:branch=folder`: reads that line from the folder, uncommitted changes included.
+ *                  Refused when CI is set, so it never reaches the published site.
  *
  * @license GPL-3.0-or-later
  */
@@ -32,6 +34,8 @@ import sharp from 'sharp';
 import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
 import {organisationOfRepo, parseOrganizations} from './lib/organizations.ts';
+import {redirectAddresses, resolveRedirects} from './lib/redirects.ts';
+import {parseWorktrees} from './lib/worktrees.ts';
 import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
 import {parseFrontmatter, resolveProduct, type Issue, type LanguageDef} from './lib/resolve.ts';
 import {readProduct, type DocsJson} from './lib/source.ts';
@@ -132,6 +136,8 @@ function removeStale(folder: string): void {
 const previewFile = join(root, 'preview.refs.json');
 const previews = (process.env.DOCS_REFS ? JSON.parse(process.env.DOCS_REFS) : existsSync(previewFile) ? JSON.parse(readFileSync(previewFile, 'utf8')) : {}) as Record<string, Record<string, string>>;
 
+const worktrees = parseWorktrees(process.env.DOCS_WORKTREES, {ci: Boolean(process.env.CI), repos: manifest.products.map((entry) => entry.repo)});
+
 // What the Moodle directory said the last time, so a build without network keeps showing it.
 const cacheFile = join(root, '.cache', 'directory.json');
 const directoryCache: Cache = existsSync(cacheFile) ? readJson<Cache>(cacheFile) : {};
@@ -208,9 +214,11 @@ async function imageSizes(assets: Map<string, {content: string}>): Promise<Map<s
 const issues: Array<Issue & {product: string}> = [];
 const products: Array<Record<string, unknown>> = [];
 const documented = new Set<string>();
+// Old address to new address, for every language and address form of the pages that moved.
+const redirects: Record<string, string> = {};
 
 for (const entry of manifest.products) {
-    const product = readProduct(sourceOf(entry.repo), {refs: previews[entry.repo]});
+    const product = readProduct(sourceOf(entry.repo), {refs: previews[entry.repo], worktrees: worktrees[entry.repo]});
     const label = entry.repo;
     issues.push(...product.issues.map((issue) => ({...issue, product: label})));
 
@@ -239,6 +247,18 @@ for (const entry of manifest.products) {
     if (product.component) {
         documented.add(product.component);
     }
+
+    const moved = resolveRedirects(
+        resolution.lines.map((line) => ({
+            id: line.id,
+            chain: line.chain,
+            declared: product.lines.find((candidate) => candidate.id === line.id)!.redirects,
+            pageIds: line.pages.filter((page) => page.lang === sourceCode).map((page) => page.id),
+        })),
+        [...languages.map((language) => language.code), ...product.lines.map((line) => line.id)],
+    );
+    issues.push(...moved.issues.map((issue) => ({...issue, product: label})));
+    Object.assign(redirects, redirectAddresses({path: `/${kindDir}/${docs.slug}`, newest: newest.id, languages: languages.map((language) => language.code)}, moved.lines));
 
     for (const line of resolution.lines) {
         const assetBase = `/docs-assets/${kindDir}/${docs.slug}/${line.id}`;
@@ -339,7 +359,7 @@ removeStale(join(publicDir, 'product-icons'));
 mkdirSync(dirname(cacheFile), {recursive: true});
 writeFileSync(cacheFile, JSON.stringify(directoryCache, null, 2) + '\n');
 
-write(join(root, 'src', 'data', 'products.generated.json'), JSON.stringify({languages: languages.map(({code, name, dir}) => ({code, name, dir: dir ?? 'ltr'})), organizations, products, coming}, null, 2) + '\n');
+write(join(root, 'src', 'data', 'products.generated.json'), JSON.stringify({languages: languages.map(({code, name, dir}) => ({code, name, dir: dir ?? 'ltr'})), organizations, products, coming, redirects}, null, 2) + '\n');
 
 // A short fingerprint of everything written, so a loop that serves the site knows when to build it again.
 writeFileSync(join(root, '.cache', 'sync.hash'), fingerprint.digest('hex').slice(0, 16));

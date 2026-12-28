@@ -69,6 +69,8 @@ export interface SiteData {
     organizations: OrganisationData[];
     products: ProductData[];
     coming: SoonData[];
+    /** Old address to new address of the pages that moved, with and without language. */
+    redirects: Record<string, string>;
 }
 
 const file = join(process.cwd(), 'src', 'data', 'products.generated.json');
@@ -76,7 +78,7 @@ const file = join(process.cwd(), 'src', 'data', 'products.generated.json');
 let cached: SiteData | undefined;
 
 export function site(): SiteData {
-    cached ??= existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SiteData) : {languages: [], organizations: [], products: [], coming: []};
+    cached ??= existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SiteData) : {languages: [], organizations: [], products: [], coming: [], redirects: {}};
     return cached;
 }
 

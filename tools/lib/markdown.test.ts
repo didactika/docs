@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import {addComponentImports, alertsToAsides, resolveAssetLinks, resolvePageLinks, transformBody, resolveRelativeLinks, takeHeading, firstParagraph, pngSize, sizeImages} from './markdown.ts';
 
+describe('addComponentImports around fenced code', () => {
+    const fence = '```bash\nls\n```';
+
+    it('imports once a component used before and after it', () => {
+        const page = addComponentImports(`<MIcon name="a" />\n\n${fence}\n\n<MIcon name="b" />\n`);
+        assert.equal(page.match(/^import MIcon /gm)?.length, 1);
+    });
+
+    it('merges the components of Starlight of both parts into one import', () => {
+        const page = addComponentImports(`<Steps>\n</Steps>\n\n${fence}\n\n<Tabs>\n</Tabs>\n<Steps>\n</Steps>\n`);
+        assert.deepEqual(page.match(/^import .*$/gm), ["import {Steps, Tabs} from '@astrojs/starlight/components';"]);
+    });
+});
+
 describe('alertsToAsides', () => {
     it('turns an alert of GitHub into an aside of Starlight', () => {
         assert.equal(alertsToAsides('> [!NOTE]\n> It never stores passwords.\n\nAfter.'), ':::note\nIt never stores passwords.\n:::\n\nAfter.');
