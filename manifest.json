@@ -53,6 +53,10 @@
       "kind": "plugin"
     },
     {
+      "repo": "didactika/prisma-entity",
+      "kind": "package"
+    },
+    {
       "repo": "didactika/prisma-autoread",
       "kind": "package"
     },
