@@ -231,3 +231,51 @@ describe('the repository of a service', () => {
         assert.ok(!files.has('api/openapi.yaml'));
     });
 });
+
+describe('a line read from its working tree', () => {
+    let repo: string;
+    let tree: string;
+    const write = (root: string, path: string, content: string): void => {
+        mkdirSync(dirname(join(root, path)), {recursive: true});
+        writeFileSync(join(root, path), content);
+    };
+
+    before(() => {
+        repo = mkdtempSync(join(tmpdir(), 'docs-source-'));
+        tree = mkdtempSync(join(tmpdir(), 'docs-tree-'));
+        const git = (...args: string[]): string => execFileSync('git', ['-C', repo, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+        git('init', '-q', '-b', 'main');
+        git('config', 'user.name', 'Test');
+        git('config', 'user.email', 'test@example.com');
+        write(repo, 'version.php', versionPhp('1.0.0-m503', 503, 503));
+        write(repo, 'docs/docs.json', JSON.stringify({kind: 'plugin', slug: 'local-demo'}));
+        write(repo, 'docs/en/index.md', 'committed');
+        git('add', '-A');
+        git('commit', '-q', '-m', 'base');
+        write(tree, 'version.php', versionPhp('1.0.1-m503', 503, 503));
+        write(tree, 'docs/docs.json', JSON.stringify({kind: 'plugin', slug: 'local-demo', redirects: {old: 'index'}}));
+        write(tree, 'docs/en/index.md', 'not committed');
+        write(tree, 'docs/en/guides/new.md', 'new');
+    });
+
+    after(() => {
+        rmSync(repo, {recursive: true, force: true});
+        rmSync(tree, {recursive: true, force: true});
+    });
+
+    it('takes the files, the release and the redirects from the folder', () => {
+        const [line] = readProduct(repo, {worktrees: {main: tree}}).lines;
+        assert.deepEqual([...line.files], [['en/guides/new.md', 'new'], ['en/index.md', 'not committed']]);
+        assert.equal(line.release, '1.0.1-m503');
+        assert.deepEqual(line.redirects, {old: 'index'});
+    });
+
+    it('reads the branch when no folder is given', () => {
+        assert.equal(readProduct(repo).lines[0].files.get('en/index.md'), 'committed');
+    });
+
+    it('refuses a branch that is not a line and a folder without docs/', () => {
+        assert.throws(() => readProduct(repo, {worktrees: {other: tree}}), /not a branch/);
+        assert.throws(() => readProduct(repo, {worktrees: {main: join(tree, 'docs')}}), /no docs/);
+    });
+});

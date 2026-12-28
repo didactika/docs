@@ -19,6 +19,7 @@ services:
     environment:
       DOCS_SOURCES: /sources
       DOCS_NO_FETCH: '1'
+      DOCS_WORKTREES: ${DOCS_WORKTREES:-}
       ASTRO_TELEMETRY_DISABLED: '1'
       PORT: '4321'
       # The clones belong to another user than the one in the container, and git refuses them unless it is told they are fine.

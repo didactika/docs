@@ -24,8 +24,8 @@ const json = <T>(path: string, fallback: T): T => (existsSync(path) ? (JSON.pars
 const languages = json<Language[]>('./languages.json', []).filter((language) => language.enabled);
 const locales = Object.fromEntries(languages.map((language) => [language.code, {label: language.name, lang: language.code, dir: language.dir ?? 'ltr'}]));
 
-// The products come from tools/sync.ts, which runs before every build.
-const products = json<{products: Product[]}>('./src/data/products.generated.json', {products: []}).products;
+// The products, and the addresses of the pages they moved, come from tools/sync.ts, which runs before every build.
+const {products, redirects = {}} = json<{products: Product[]; redirects?: Record<string, string>}>('./src/data/products.generated.json', {products: []});
 const translated = (texts: Record<string, string>) => Object.fromEntries(languages.map((language) => [language.code, texts[language.code] ?? texts.en]));
 
 // A text of the interface in each language (src/i18n/<language>.json); what a language lacks is taken from English.
@@ -89,6 +89,8 @@ const sidebar: NonNullable<StarlightUserConfig['sidebar']> = kinds
 export default defineConfig({
     site: 'https://docs.didactika.org',
     trailingSlash: 'always',
+    // In a static build each one is a page that refreshes to the new address, with a canonical link, `noindex` and a plain link.
+    redirects,
     build: {format: 'directory'},
     // In Docker the files change on the other side of a mount, where the system does not tell the watcher; polling does the same job.
     vite: {server: {watch: {usePolling: process.env.DOCS_POLL === '1'}}},

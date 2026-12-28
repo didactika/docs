@@ -75,6 +75,16 @@ The site runs in a container with the development server of Astro. The products 
 
 To see branches that are not merged yet, copy `preview.refs.example.json` to `preview.refs.json` and list there, for each product, the branch to read for each line. Anything the synchronisation finds wrong in the documentation is in the log.
 
+### Uncommitted changes
+
+`DOCS_WORKTREES` reads one line from a folder instead of its branch, uncommitted files included: comma-separated `owner/repo:branch=folder`, with a branch that the clone already has. It is for your machine only and the synchronisation refuses it when `CI` is set.
+
+```bash
+DOCS_SOURCES=.. DOCS_NO_FETCH=1 DOCS_WORKTREES=didactika/moodle-local_multidash:main=../moodle-local_multidash npm run serve
+```
+
+`npm run serve` builds the site again when you save. With `docker compose up` the folder must be inside `DOCS_SOURCES_DIR` and be written as `/sources/<folder>`.
+
 ## Writing a page
 
 A page is `docs/<language>/<path>.md` in the repository of the product, with a front matter of `title`, `summary` and `order`. A value with a colon must be in quotes (`summary: "Two things: a and b"`); the build says which page breaks it.
@@ -86,6 +96,16 @@ A page is `docs/<language>/<path>.md` in the repository of the product, with a f
 - **Contracts of a service:** the files of `docs/api/` (`openapi.yaml`, `asyncapi.yaml`) are published as they are; link them as `[OpenAPI document](asset:api/openapi.yaml)`.
 - **Guides by reader:** the folders `students`, `teachers`, `managers`, `administrators` and `developers` of `guides/` are shown by name, in that order, after the other guides.
 - **Images and videos:** an image is never wider than the text nor than itself. A PNG in `_assets/<language>/` is a capture taken at scale 2 and is shown at half its pixels. A `<video controls src="asset:…">` takes the width of the text.
+
+## Moving a page
+
+When a page changes its path, declare it in the `docs/docs.json` of the branch where it moved, so the old address keeps working:
+
+```json
+"redirects": { "guides/design": "guides/managers/design" }
+```
+
+Both are page ids: the path without language, version or extension. Every language and address of the old page leads to the new one, in that line and in the lines that inherit from it; an entry of a later line wins over an inherited one with the same old id. The build fails when the new page does not exist, the old one still does, or the new one is itself redirected.
 
 ## Adding a product
 
