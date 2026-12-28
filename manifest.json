@@ -37,6 +37,10 @@
       "kind": "plugin"
     },
     {
+      "repo": "didactika/prisma-autoread",
+      "kind": "package"
+    },
+    {
       "repo": "didactika/file-manager-service",
       "kind": "service"
     },
