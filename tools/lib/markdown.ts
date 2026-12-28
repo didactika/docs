@@ -196,7 +196,7 @@ export function firstParagraph(body: string, limit = 180): string | undefined {
         if (text === '' || /^(?:[|#>!<`:]|[-*+]\s|\d+\.|---)/.test(text)) {
             continue;
         }
-        const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ');
+        const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/(`+)(.+?)\1|\*+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, (_match, _ticks, code?: string) => code ?? '').replace(/\s+/g, ' ');
         if (plain.length <= limit) {
             return plain;
         }

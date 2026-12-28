@@ -37,6 +37,22 @@
       "kind": "plugin"
     },
     {
+      "repo": "didactika/moodle-smarturlplayer_youtube",
+      "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-smarturlplayer_bunny",
+      "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-smarturlsource_courseurls",
+      "kind": "plugin"
+    },
+    {
+      "repo": "didactika/moodle-smarturlmeta_identifier",
+      "kind": "plugin"
+    },
+    {
       "repo": "didactika/prisma-autoread",
       "kind": "package"
     },
