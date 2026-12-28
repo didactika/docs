@@ -152,6 +152,7 @@ describe('the pages of a technical model', () => {
     it('describes a page by its first paragraph of prose', () => {
         assert.equal(firstParagraph('| a | b |\n| - | - |\n\nHow it is [built](x.md). Second sentence.'), 'How it is built. Second sentence.');
         assert.equal(firstParagraph('| a |\n'), undefined);
+        assert.equal(firstParagraph('- a list\n\n**New dashboard** asks for a name.'), 'New dashboard asks for a name.');
     });
 });
 

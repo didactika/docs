@@ -31,3 +31,15 @@ const product = site().products.find((candidate) => candidate.slug === data.prod
     )
 }
 <Default {...Astro.props}><slot /></Default>
+
+<script>
+    // A long navigation starts where the page of the reader is, when that link is out of sight.
+    const pane = document.getElementById('starlight__sidebar');
+    const current = pane?.querySelector<HTMLElement>('.top-level a[aria-current="page"]');
+    if (pane && current) {
+        const [outer, inner] = [pane.getBoundingClientRect(), current.getBoundingClientRect()];
+        if (inner.height > 0 && (inner.top < outer.top || inner.bottom > outer.bottom)) {
+            pane.scrollTop += inner.top - outer.top - outer.height / 2;
+        }
+    }
+</script>

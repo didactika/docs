@@ -193,7 +193,7 @@ export function takeHeading(body: string): {title?: string; body: string} {
 export function firstParagraph(body: string, limit = 180): string | undefined {
     for (const block of body.replace(/\r\n/g, '\n').split(/\n{2,}/)) {
         const text = block.trim();
-        if (text === '' || /^(?:[|#>!<\-*+`:]|\d+\.|---)/.test(text)) {
+        if (text === '' || /^(?:[|#>!<`:]|[-*+]\s|\d+\.|---)/.test(text)) {
             continue;
         }
         const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ');
