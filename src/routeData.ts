@@ -1,14 +1,16 @@
 /**
  * What a page of a product shows around its content, prepared before the page is drawn, so every component reads the same thing: the
  * navigation is only that product, in the version the reader is in, and the previous and next pages follow that navigation, so a reader
- * never ends up in another version or another product by turning the page.
+ * never ends up in another version or another product by turning the page. A page of a product of an associated organization also marks
+ * the root with it and takes its accent.
  *
  * @license GPL-3.0-or-later
  */
 
 import {defineRouteMiddleware} from '@astrojs/starlight/route-data';
+import {accentCss} from './lib/accent';
 import {links, tidy, type Entry, type Link} from './lib/sidebar';
-import {productUrl, site, t} from './lib/site';
+import {organisationOf, productUrl, site, t} from './lib/site';
 
 /** The entries of the group that holds the overview of the version: that group is the navigation of the version. */
 function groupOf(entries: Entry[], overview: string): Entry[] | undefined {
@@ -33,6 +35,13 @@ export const onRequest = defineRouteMiddleware((context) => {
     const product = site().products.find((candidate) => candidate.slug === data.product);
     if (!product || !data.line) {
         return;
+    }
+    const organization = organisationOf(product);
+    if (organization) {
+        route.head.push(
+            {tag: 'script', content: `document.documentElement.dataset.organization=${JSON.stringify(organization.login)};`},
+            {tag: 'style', content: accentCss(organization)},
+        );
     }
     const versioned = productUrl(route.lang, product, data.line);
     const own = groupOf(route.sidebar, versioned);

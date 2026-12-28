@@ -5,5 +5,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["tools", "astro.config.ts", "src"]
+  "include": ["tools", "astro.config.ts", "src", "types"]
 }

@@ -1,5 +1,6 @@
 ---
 /** The catalog of the libraries and npm packages of Didactika. */
+import AssociatedOrganizations from '../../../components/AssociatedOrganizations.astro';
 import MIcon from '../../../components/MIcon.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import Landing from '../../../layouts/Landing.astro';
@@ -40,4 +41,5 @@ const packages = productsOf('package');
             }
         </div>
     </section>
+    <AssociatedOrganizations lang={lang} kind="package" />
 </Landing>

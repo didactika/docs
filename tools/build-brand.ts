@@ -24,7 +24,7 @@ const logo = `data:image/png;base64,${readFileSync(join(brand, 'didactika-logo.p
 const TEAL = '#0f766e';
 const DEEP = '#00555a';
 
-/** The book of Didactika, drawn in white by turning every colour of the logo into white and keeping its transparency. */
+/** The book of Didactika, drawn in white by turning every color of the logo into white and keeping its transparency. */
 const whiteLogo = (x: number, y: number, size: number): string => `
   <defs><filter id="white" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter></defs>
   <image href="${logo}" x="${x}" y="${y}" width="${size}" height="${size}" filter="url(#white)"/>`;

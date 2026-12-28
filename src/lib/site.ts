@@ -6,12 +6,15 @@
 
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import type {OrganisationData} from '../../types/organization';
 
 export interface LineData {
     id: string;
     label: string;
     branch: string;
     release: string;
+    /** SPDX identifier of the license of the version, or null when its repository declares none. */
+    license: string | null;
     extends: string | null;
     latest: boolean;
     coverage: Record<string, number>;
@@ -32,6 +35,8 @@ export interface ProductData {
     slug: string;
     kind: 'plugin' | 'package' | 'service';
     repo: string;
+    /** Login of the associated organization that owns the product, or null for a product of Didactika. */
+    organization: string | null;
     component: string | null;
     title: Record<string, string>;
     summary: Record<string, string>;
@@ -60,6 +65,8 @@ export interface SoonData {
 
 export interface SiteData {
     languages: LanguageData[];
+    /** The organizations associated with Didactika, from organizations.json. */
+    organizations: OrganisationData[];
     products: ProductData[];
     coming: SoonData[];
 }
@@ -69,7 +76,7 @@ const file = join(process.cwd(), 'src', 'data', 'products.generated.json');
 let cached: SiteData | undefined;
 
 export function site(): SiteData {
-    cached ??= existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SiteData) : {languages: [], products: [], coming: []};
+    cached ??= existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SiteData) : {languages: [], organizations: [], products: [], coming: []};
     return cached;
 }
 
@@ -83,7 +90,7 @@ export interface PersonData {
 
 /** What the footer says about Didactika: its people and how to support it (tools/project.ts). */
 export interface ProjectData {
-    organisation: {login: string; name: string; website: string | null; avatar: string | null; url: string; repositoriesUrl: string; peopleUrl: string};
+    organization: {login: string; name: string; website: string | null; avatar: string | null; url: string; repositoriesUrl: string; peopleUrl: string};
     founders: PersonData[];
     contributors: PersonData[];
     funding: {platform: string; url: string} | null;
@@ -91,7 +98,7 @@ export interface ProjectData {
 
 const projectFile = join(process.cwd(), 'src', 'data', 'project.generated.json');
 const emptyProject: ProjectData = {
-    organisation: {login: 'didactika', name: 'Didactika', website: 'https://didactika.org', avatar: null, url: 'https://github.com/didactika', repositoriesUrl: 'https://github.com/orgs/didactika/repositories', peopleUrl: 'https://github.com/orgs/didactika/people'},
+    organization: {login: 'didactika', name: 'Didactika', website: 'https://didactika.org', avatar: null, url: 'https://github.com/didactika', repositoriesUrl: 'https://github.com/orgs/didactika/repositories', peopleUrl: 'https://github.com/orgs/didactika/people'},
     founders: [],
     contributors: [],
     funding: {platform: 'Ko-fi', url: 'https://ko-fi.com/didactika'},
@@ -128,7 +135,21 @@ export function pageIdOf(routeId: string, slug: string, line?: string): string {
 /** The folder of the addresses of a kind of product. */
 export const kindDir = (kind: ProductData['kind']): string => ({plugin: 'plugins', package: 'packages', service: 'services'})[kind];
 
-export const productsOf = (kind: ProductData['kind']): ProductData[] => site().products.filter((product) => product.kind === kind);
+/** The products of one kind that are Didactika's own. */
+export const productsOf = (kind: ProductData['kind']): ProductData[] => site().products.filter((product) => product.kind === kind && !product.organization);
+
+/** The associated organization a product belongs to, or undefined for a product of Didactika. */
+export const organisationOf = (product: ProductData | undefined): OrganisationData | undefined =>
+    site().organizations.find((organization) => organization.login === product?.organization);
+
+/** The products of the associated organizations, of one kind or of all, grouped by organization; one without products is not listed. */
+export const associated = (kind?: ProductData['kind']): Array<{organization: OrganisationData; products: ProductData[]}> =>
+    site()
+        .organizations.map((organization) => ({organization, products: site().products.filter((product) => product.organization === organization.login && (!kind || product.kind === kind))}))
+        .filter((group) => group.products.length > 0);
+
+/** The icon of a product: its own, or else the mark of its associated organization, or null. */
+export const iconOf = (product: ProductData): string | null => product.icon ?? organisationOf(product)?.mark ?? null;
 
 export const latestLine = (product: ProductData): LineData => product.lines.find((line) => line.latest) ?? product.lines[product.lines.length - 1];
 

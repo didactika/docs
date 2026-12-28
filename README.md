@@ -8,11 +8,12 @@ This repository holds the site, not the documentation. **The documentation of a 
 
 ```
 manifest.json            the products that are published
+organizations.json       the organizations associated with Didactika
 languages.json           the languages of the documentation (data, not code)
 tools/lib/resolve.ts     which file shows each page in each version and language (pure, tested)
 tools/lib/source.ts      reads a product from a git clone: its lines (branches), docs.json and docs/
 tools/sync.ts            resolves every product and writes the pages Starlight builds
-src/                     the Starlight site, with the colours and the brand of Didactika
+src/                     the Starlight site, with the colors and the brand of Didactika
 ```
 
 `npm run build` runs `tools/sync.ts`, which clones or fetches each repository of `manifest.json`, resolves it and writes `src/content/docs/<language>/<plugins|packages|services>/<slug>/…`. Those folders and `src/data/products.generated.json` are generated and ignored by git.
@@ -32,13 +33,19 @@ For a page of a line, the file shown is the one of the most recent line of its c
 
 A later line keeps only what differs; a file identical to the one it would inherit is reported as `redundant-override`.
 
-A package or a service has one line, `main`: its id is the major version of its `package.json` (`1.4.2` is `v1`) and its label the whole version (`v1.4.2`).
+A package or a service has a line for the default branch of its repository (`main`, `master`, ...): its id is the major version of its `package.json` (`1.4.2` is `v1`) and its label the whole version (`v1.4.2`). A `release/<major>.x` or `v<major>.x` branch that has `docs/docs.json` adds the line of that major, which holds all its pages and inherits none.
 
 ### Languages
 
 English is the source and every page is written in it first. A page is `docs/<language>/<path>.md`, and `docs/_assets/` holds what every language shares. **English and Spanish are required**: a page missing in Spanish, or whose Spanish version is older than the English one of a later line, fails the build.
 
 A language is an entry in `languages.json` and a texts file in `src/i18n/`. Nothing else changes. A language that is not `required` falls back to English with a notice, one page at a time.
+
+## Associated organizations
+
+A product belongs to the organization that owns its repository. Didactika is the host; any other owner must be listed in `organizations.json`, or the synchronisation fails. An entry has the `login` on GitHub, the `name`, the `url`, the `logo` (a transparent PNG of `public/brand/`, with its mark without the wordmark next to it as `<name>-mark.png`), a `summary` in English and Spanish, and the `accent` of its pages in the light and the dark theme, which must reach AA contrast (the tests check it).
+
+Their products are listed apart from Didactika`s, their pages carry the mark and the accent of their organization, and the foot of those pages states the license of their `package.json`, which every line must declare.
 
 ## Commands
 
@@ -82,8 +89,8 @@ A page is `docs/<language>/<path>.md` in the repository of the product, with a f
 
 ## Adding a product
 
-1. In its repository, add `docs/docs.json` on `main` (`kind` is `plugin`, `package` or `service`), and the pages under `docs/en/` and `docs/es/`.
-2. Add it to `manifest.json`.
+1. In its repository, add `docs/docs.json` on the default branch (`kind` is `plugin`, `package` or `service`), and the pages under `docs/en/` and `docs/es/`.
+2. Add it to `manifest.json` (and its organization to `organizations.json` when it is not of Didactika).
 3. Run the build. It reports every missing translation and every file that should not be there.
 
 ## Licence
@@ -92,11 +99,11 @@ GPL-3.0-or-later, as Moodle.
 
 ## Technical documentation
 
-The technical documentation of a product (domain model, requirements, use cases, analysis, design, code map) lives in `docs/<language>/technical/` of its repository. The portal shows it as the "Technical documentation" section of the product: the `README.md` of a folder is its index, the diagrams (`.svg`) and tables (`.csv`) next to a page are published with it, and links between files keep working. The colours of the diagrams are `rup/didactika.theme.json`; copy it into the `theme` key of the `rup.config.json` of the product.
+The technical documentation of a product (domain model, requirements, use cases, analysis, design, code map) lives in `docs/<language>/technical/` of its repository. The portal shows it as the "Technical documentation" section of the product: the `README.md` of a folder is its index, the diagrams (`.svg`) and tables (`.csv`) next to a page are published with it, and links between files keep working. The colors of the diagrams are `rup/didactika.theme.json`; copy it into the `theme` key of the `rup.config.json` of the product.
 
 ## Publishing
 
-The site is built and deployed by `.github/workflows/pages.yml` to <https://docs.didactika.org/> on every push to `main`, every day, and when a product repository sends the event `docs-changed`. A product repository sends it with the reusable workflow `docs-notify` of `didactika/.github`, which needs the organisation secret `DOCS_DISPATCH_TOKEN` (a fine-grained token with "Contents: read and write" on this repository).
+The site is built and deployed by `.github/workflows/pages.yml` to <https://docs.didactika.org/> on every push to `main`, every day, and when a product repository sends the event `docs-changed`. A product repository sends it with the reusable workflow `docs-notify` of `didactika/.github`, which needs the organization secret `DOCS_DISPATCH_TOKEN` (a fine-grained token with "Contents: read and write" on this repository).
 
 Turning it on once, by an administrator:
 

@@ -1,0 +1,13 @@
+[
+  {
+    "login": "resilientmq",
+    "name": "ResilientMQ",
+    "url": "https://github.com/resilientmq",
+    "logo": "/brand/resilientmq.png",
+    "summary": {
+      "en": "Reliable event processing for RabbitMQ.",
+      "es": "Procesamiento fiable de eventos para RabbitMQ."
+    },
+    "accent": {"light": "#B34300", "dark": "#FF7021"}
+  }
+]

@@ -2,7 +2,7 @@
  * Brings the documentation of every product of manifest.json into the site.
  *
  * For each product it reads its repository (lib/source.ts), resolves every version and language (lib/resolve.ts) and writes what the
- * site is built from:
+ * site is built from. A product of an organization other than Didactika must be of one listed in organizations.json.
  *
  *   src/content/docs/<language>/<plugins|packages|services>/<slug>/<line>/<page>   one tree for each version
  *   src/content/docs/<language>/<plugins|packages|services>/<slug>/<page>           the same as the newest version, the address without a version
@@ -30,6 +30,7 @@ import {existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, wri
 import {dirname, join, resolve} from 'node:path';
 import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
+import {organisationOfRepo, parseOrganizations} from './lib/organizations.ts';
 import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
 import {parseFrontmatter, resolveProduct, type Issue, type LanguageDef} from './lib/resolve.ts';
 import {readProduct, type DocsJson} from './lib/source.ts';
@@ -61,6 +62,12 @@ const KIND_DIR = {plugin: 'plugins', package: 'packages', service: 'services'} a
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 const languages = readJson<Language[]>(join(root, 'languages.json')).filter((language) => language.enabled);
 const manifest = readJson<{products: ManifestProduct[]}>(process.env.DOCS_MANIFEST ? resolve(process.env.DOCS_MANIFEST) : join(root, 'manifest.json'));
+const organizations = parseOrganizations(readFileSync(join(root, 'organizations.json'), 'utf8'), {
+    languages: languages.filter((language) => language.required).map((language) => language.code),
+    exists: (address) => existsSync(join(publicDir, address)),
+});
+// Every owner is checked before anything is read, so a wrong manifest fails at once.
+const owners = new Map(manifest.products.map((entry) => [entry.repo, organisationOfRepo(entry.repo, organizations)]));
 const roadmap = existsSync(join(root, 'roadmap.json')) ? readJson<RoadmapItem[]>(join(root, 'roadmap.json')) : [];
 
 /** A text of the interface in a language; what that language does not have is taken from the source language. */
@@ -192,12 +199,18 @@ for (const entry of manifest.products) {
 
     const docs: DocsJson | null = product.docs;
     if (!docs) {
-        issues.push({level: 'warning', code: 'no-docs-json', line: '', path: 'docs/docs.json', product: label, message: `${label} has no docs/docs.json on main. It is not published yet.`});
+        issues.push({level: 'warning', code: 'no-docs-json', line: '', path: 'docs/docs.json', product: label, message: `${label} has no docs/docs.json on ${product.defaultBranch}. It is not published yet.`});
         continue;
     }
     if (product.lines.length === 0) {
         issues.push({level: 'error', code: 'no-lines', line: '', path: '', product: label, message: `${label} has no branch that is a line.`});
         continue;
+    }
+
+    const organization = owners.get(entry.repo) ?? null;
+    // The foot of the site states the license of a product that is not of Didactika, so it has to say which it is.
+    for (const line of organization ? product.lines.filter((candidate) => !candidate.license) : []) {
+        issues.push({level: 'error', code: 'no-license', line: line.id, path: 'package.json', product: label, message: `${line.branch} has no package.json with an SPDX license.`});
     }
 
     const resolution = resolveProduct(product.lines, languages);
@@ -271,6 +284,7 @@ for (const entry of manifest.products) {
         slug: docs.slug,
         kind: docs.kind,
         repo: entry.repo,
+        organization: organization?.login ?? null,
         component: product.component,
         title: docs.title,
         summary: docs.summary,
@@ -280,7 +294,7 @@ for (const entry of manifest.products) {
         lines: resolution.lines.map((line) => {
             const info = product.lines.find((candidate) => candidate.id === line.id)!;
             const ids = line.pages.filter((page) => page.lang === sourceCode).map((page) => page.id);
-            return {id: line.id, label: info.label, branch: info.branch, release: info.release, extends: info.extends, latest: line.id === newest.id, coverage: line.coverage, pages: ids.length, sections: sectionsOf(ids), pageIds: ids};
+            return {id: line.id, label: info.label, branch: info.branch, release: info.release, license: info.license, extends: info.extends, latest: line.id === newest.id, coverage: line.coverage, pages: ids.length, sections: sectionsOf(ids), pageIds: ids};
         }),
     });
 }
@@ -303,7 +317,7 @@ removeStale(join(publicDir, 'product-icons'));
 mkdirSync(dirname(cacheFile), {recursive: true});
 writeFileSync(cacheFile, JSON.stringify(directoryCache, null, 2) + '\n');
 
-write(join(root, 'src', 'data', 'products.generated.json'), JSON.stringify({languages: languages.map(({code, name, dir}) => ({code, name, dir: dir ?? 'ltr'})), products, coming}, null, 2) + '\n');
+write(join(root, 'src', 'data', 'products.generated.json'), JSON.stringify({languages: languages.map(({code, name, dir}) => ({code, name, dir: dir ?? 'ltr'})), organizations, products, coming}, null, 2) + '\n');
 
 // A short fingerprint of everything written, so a loop that serves the site knows when to build it again.
 writeFileSync(join(root, '.cache', 'sync.hash'), fingerprint.digest('hex').slice(0, 16));

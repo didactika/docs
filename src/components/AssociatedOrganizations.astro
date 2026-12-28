@@ -1,0 +1,45 @@
+---
+/**
+ * The products of the organizations associated with Didactika, apart from Didactika's own and grouped by organization, each with its
+ * logo and summary. It draws nothing when no associated organization has a product of the kind asked for.
+ */
+import ProductCard from './ProductCard.astro';
+import {associated, localised, t, type ProductData} from '../lib/site';
+
+interface Props {
+    lang: string;
+    /** The kind of products of a catalog; without it, every kind. */
+    kind?: ProductData['kind'];
+}
+
+const {lang, kind} = Astro.props;
+const groups = associated(kind);
+---
+
+{
+    groups.length > 0 && (
+        <section class="d-section" id="associated">
+            <div class="d-wrap">
+                <h2>{t(lang, 'associated')}</h2>
+                <p>{t(lang, 'associatedLead')}</p>
+                {groups.map(({organization, products}) => (
+                    <div class="d-org" id={organization.login}>
+                        <div class="d-org-head">
+                            <h3>
+                                <a href={organization.url}>
+                                    <img src={organization.logo} alt={organization.name} />
+                                </a>
+                            </h3>
+                            <p>{localised(organization.summary, lang)}</p>
+                        </div>
+                        <div class="d-grid">
+                            {products.map((product) => (
+                                <ProductCard lang={lang} product={product} />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+    )
+}

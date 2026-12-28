@@ -6,12 +6,13 @@
 import Default from '@astrojs/starlight/components/PageFrame.astro';
 import ProjectFoot from './ProjectFoot.astro';
 
-const lang = Astro.locals.starlightRoute.lang;
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as {product?: string; line?: string};
 ---
 
 <Default {...Astro.props}>
     <slot name="header" slot="header" />
     <slot name="sidebar" slot="sidebar" />
     <slot />
-    <ProjectFoot lang={lang} />
+    <ProjectFoot lang={route.lang} productSlug={data.product} line={data.line} />
 </Default>

@@ -1,5 +1,6 @@
 ---
-/** The home of the portal: what it is, the products that changed last, and how every documentation is organised. */
+/** The home of the portal: what it is, the products that changed last, and how every documentation is organized. */
+import AssociatedOrganizations from '../../components/AssociatedOrganizations.astro';
 import Logo from '../../components/Logo.astro';
 import MIcon from '../../components/MIcon.astro';
 import ProductCard from '../../components/ProductCard.astro';
@@ -19,7 +20,8 @@ const byChange = (a: {updated?: number}, b: {updated?: number}): number => (b.up
 const plugins = productsOf('plugin').sort(byChange);
 const packages = productsOf('package').sort(byChange);
 const services = productsOf('service').sort(byChange);
-const featured = data.products[0];
+const own = data.products.filter((product) => !product.organization);
+const featured = own[0];
 const stats = {
     products: data.products.length,
     versions: data.products.reduce((sum, product) => sum + product.lines.length, 0),
@@ -27,7 +29,7 @@ const stats = {
 };
 const pluginsTotal = plugins.length + data.coming.length;
 
-const organised = [
+const organized = [
     {icon: 'rocket-launch-rounded', title: 'orgStartTitle', text: 'orgStartText'},
     {icon: 'lightbulb-rounded', title: 'orgConceptsTitle', text: 'orgConceptsText'},
     {icon: 'task-alt-rounded', title: 'orgGuidesTitle', text: 'orgGuidesText'},
@@ -45,14 +47,14 @@ const organised = [
                 <p class="d-hero-lead">{t(lang, 'heroLead')}</p>
                 <div class="d-actions">
                     <a class="d-btn" href="#plugins">{t(lang, 'heroCta')} <MIcon name="arrow-forward-rounded" /></a>
-                    <a class="d-btn ghost" href="#organised">{t(lang, 'heroCtaSecondary')} <MIcon name="arrow-forward-rounded" /></a>
+                    <a class="d-btn ghost" href="#organized">{t(lang, 'heroCtaSecondary')} <MIcon name="arrow-forward-rounded" /></a>
                 </div>
             </div>
             <div class="d-hero-card" aria-hidden="true">
                 <span class="d-mono">Didactika Docs / {t(lang, 'plugins')} · {t(lang, 'packages')}</span>
                 <div class="d-hero-mark"><Logo size="xl" /></div>
                 <div class="d-hero-products">
-                    {data.products.slice(0, 4).map((product) => <span class:list={['d-tile', {soft: !product.icon}]} title={localised(product.title, lang)}>{product.icon ? <img src={product.icon} alt="" /> : <MIcon name="extension-rounded" />}</span>)}
+                    {own.slice(0, 4).map((product) => <span class:list={['d-tile', {soft: !product.icon}]} title={localised(product.title, lang)}>{product.icon ? <img src={product.icon} alt="" /> : <MIcon name="extension-rounded" />}</span>)}
                     <span class="d-tile ghost"><MIcon name="more-horiz-rounded" /></span>
                 </div>
                 <div class="d-hero-chips">
@@ -134,13 +136,15 @@ const organised = [
         )
     }
 
-    <section class="d-section" id="organised">
+    <AssociatedOrganizations lang={lang} />
+
+    <section class="d-section" id="organized">
         <div class="d-wrap">
             <h2>{t(lang, 'organisedTitle')}</h2>
             <p>{t(lang, 'organisedLead')}</p>
             <div class="d-cards">
                 {
-                    organised.map((card) => (
+                    organized.map((card) => (
                         <div class="d-card">
                             <span class="d-tile soft"><MIcon name={card.icon} /></span>
                             <h3>{t(lang, card.title)}</h3>

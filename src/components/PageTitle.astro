@@ -5,7 +5,7 @@
  */
 import DirectoryChip from './DirectoryChip.astro';
 import MIcon from './MIcon.astro';
-import {kindDir, localised, pageIdOf, productUrl, site, t} from '../lib/site';
+import {iconOf, kindDir, localised, organisationOf, pageIdOf, productUrl, site, t} from '../lib/site';
 
 const route = Astro.locals.starlightRoute;
 const data = route.entry.data as {title: string; description?: string; product?: string; line?: string; provenance?: string; provenanceFrom?: string};
@@ -19,6 +19,8 @@ const isHome = pageId === 'index';
 const lineLabel = (id?: string): string => product?.lines.find((candidate) => candidate.id === id)?.label ?? id ?? '';
 const compared = product !== undefined && product.lines.length > 1;
 const kindLabel = product ? t(lang, kindDir(product.kind)) : '';
+const organization = organisationOf(product);
+const icon = product ? iconOf(product) : null;
 ---
 
 <div class="d-title">
@@ -27,6 +29,7 @@ const kindLabel = product ? t(lang, kindDir(product.kind)) : '';
             <>
                 <span hidden data-pagefind-filter="line[data-value]" data-value={line.id} />
                 <span hidden data-pagefind-filter="latest[data-value]" data-value={String(line.latest)} />
+                {organization && <span hidden data-pagefind-meta="organization[data-value]" data-value={organization.name} />}
                 <nav class="d-eyebrow" aria-label="Breadcrumb">
                     <a href={`/${lang}/${kindDir(product.kind)}/`}>{kindLabel}</a>
                     <MIcon name="chevron-right-rounded" />
@@ -45,7 +48,7 @@ const kindLabel = product ? t(lang, kindDir(product.kind)) : '';
     {
         isHome && product ? (
             <div class="d-product-head">
-                <span class:list={['d-tile', {soft: !product.icon}]}>{product.icon ? <img src={product.icon} alt="" /> : <MIcon name="extension-rounded" />}</span>
+                <span class:list={['d-tile', {soft: !icon}]}>{icon ? <img src={icon} alt="" /> : <MIcon name="extension-rounded" />}</span>
                 <h1 id="_top">{data.title}</h1>
             </div>
         ) : (

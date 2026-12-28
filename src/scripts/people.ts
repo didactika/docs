@@ -1,5 +1,5 @@
-// The collaborators of the footer: the people who contributed to any repository of the organisation (rendered when the site was built) plus the
-// public members of the organisation on GitHub, read when the page opens and kept for half an hour so a visit does not spend the limit GitHub puts
+// The collaborators of the footer: the people who contributed to any repository of the organization (rendered when the site was built) plus the
+// public members of the organization on GitHub, read when the page opens and kept for half an hour so a visit does not spend the limit GitHub puts
 // on anonymous requests. If the members cannot be read, the footer keeps what the build rendered.
 /** A person of the footer: a GitHub login with the address of the profile and of the avatar. */
 interface Person { login: string; url: string; avatar: string }

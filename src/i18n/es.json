@@ -5,6 +5,8 @@
   "packagesDescription": "Librerías y paquetes desarrollados por Didactika.",
   "services": "Servicios",
   "servicesDescription": "Servicios que funcionan por sí solos, con API HTTP y eventos, en Docker o Kubernetes.",
+  "associated": "Organizaciones asociadas",
+  "associatedLead": "Proyectos de organizaciones asociadas con Didactika, cada uno con su propio nombre y licencia.",
   "name": "Nombre",
   "summary": "Resumen",
   "translationMissing": "Esta página aún no está disponible en {language}. Estás leyendo la versión en inglés.",

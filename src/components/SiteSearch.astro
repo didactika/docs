@@ -100,6 +100,11 @@ const {lang, line} = Astro.props;
                     // The excerpt comes from the index of the site itself, with <mark> around the words that matched.
                     excerpt.innerHTML = hit.excerpt;
                     a.append(title, excerpt);
+                    if (hit.meta?.organization) {
+                        const organization = document.createElement('em');
+                        organization.textContent = String(hit.meta.organization);
+                        a.prepend(organization);
+                    }
                     return a;
                 }),
             );
