@@ -1,13 +1,13 @@
 ---
 /**
  * The header of the site, the same on the home, on the catalog and on every page of the documentation: the mark of Didactika, the product
- * and version the reader is in, the search, the language, the colour theme and the repository of the organisation.
+ * and version the reader is in, the search, the language, the color theme and the repository of the organization.
  */
 import LanguageMenu from './LanguageMenu.astro';
 import Logo from './Logo.astro';
 import MIcon from './MIcon.astro';
 import SiteSearch from './SiteSearch.astro';
-import {localised, productUrl, project, site, t} from '../lib/site';
+import {kindDir, localised, organisationOf, productUrl, project, site, t} from '../lib/site';
 
 interface Props {
     lang: string;
@@ -26,6 +26,7 @@ const product = data.products.find((candidate) => candidate.slug === productSlug
 const current = product?.lines.find((candidate) => candidate.id === line);
 
 const funding = project().funding;
+const organization = organisationOf(product);
 
 /** The same page in another version when it exists there, and the overview of that version when it does not. */
 const inVersion = (id: string): string => {
@@ -42,6 +43,19 @@ const logo = '/brand/didactika-logo.png';
         <Logo />
         <span class="d-wordmark"><b>Didactika Docs</b><small>{t(lang, 'brandBy')}</small></span>
     </a>
+    {
+        product && organization && (
+            <>
+                <span class="d-sep" aria-hidden="true" />
+                <a class="d-brand d-brand-org" href={`/${lang}/${kindDir(product.kind)}/#${organization.login}`} aria-label={organization.name} title={organization.name}>
+                    <img src={organization.mark} alt="" />
+                    <span class="d-wordmark">
+                        <b>{organization.name}</b>
+                    </span>
+                </a>
+            </>
+        )
+    }
 
     <div class="d-head-mid d-hide-md">
         {

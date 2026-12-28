@@ -2,10 +2,10 @@
  * Collects from GitHub what the footer says about Didactika, so no list of people has to be kept by hand, and writes it to
  * src/data/project.generated.json (not committed):
  *
- * - the organisation: name, website, avatar and the addresses of its repositories and people;
+ * - the organization: name, website, avatar and the addresses of its repositories and people;
  * - the co-founders, who are the only people named here, with the name each one has on GitHub;
- * - the collaborators: everyone who contributed to a public repository of the organisation;
- * - the funding: what the FUNDING.yml of this repository, or of the `.github` repository of the organisation, says (it is also what
+ * - the collaborators: everyone who contributed to a public repository of the organization;
+ * - the funding: what the FUNDING.yml of this repository, or of the `.github` repository of the organization, says (it is also what
  *   GitHub uses for its Sponsor button).
  *
  * It runs before every build and the Pages workflow builds every day, so the site follows GitHub. When GitHub does not answer, the file of
@@ -35,7 +35,7 @@ export interface Funding {
 
 export interface Project {
     at: string | null;
-    organisation: {login: string; name: string; website: string | null; avatar: string | null; url: string; repositoriesUrl: string; peopleUrl: string};
+    organization: {login: string; name: string; website: string | null; avatar: string | null; url: string; repositoriesUrl: string; peopleUrl: string};
     founders: Person[];
     contributors: Person[];
     funding: Funding | null;
@@ -109,7 +109,7 @@ const fundingOf = async (repo: string, path: string): Promise<Funding | null> =>
 
 const empty = (): Project => ({
     at: null,
-    organisation: {login: ORG, name: 'Didactika', website: 'https://didactika.org', avatar: null, url: `https://github.com/${ORG}`, repositoriesUrl: `https://github.com/orgs/${ORG}/repositories`, peopleUrl: `https://github.com/orgs/${ORG}/people`},
+    organization: {login: ORG, name: 'Didactika', website: 'https://didactika.org', avatar: null, url: `https://github.com/${ORG}`, repositoriesUrl: `https://github.com/orgs/${ORG}/repositories`, peopleUrl: `https://github.com/orgs/${ORG}/people`},
     founders: [],
     contributors: [],
     funding: {platform: 'Ko-fi', url: `https://ko-fi.com/${ORG}`},
@@ -142,7 +142,7 @@ export async function collect(): Promise<Project> {
 
     return {
         at: new Date().toISOString(),
-        organisation: {...empty().organisation, login: org.login, name: org.name ?? org.login, website: org.blog || null, avatar: org.avatar_url, url: org.html_url},
+        organization: {...empty().organization, login: org.login, name: org.name ?? org.login, website: org.blog || null, avatar: org.avatar_url, url: org.html_url},
         founders,
         contributors: [...totals.values()].sort((a, b) => b.contributions - a.contributions),
         funding,

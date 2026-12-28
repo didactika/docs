@@ -44,6 +44,8 @@
     --radius: 14px;
     --radius-lg: 20px;
     --head-h: 3.75rem;
+    /* The accent of Didactika, which its own mark keeps on the pages that take the accent of an associated organization. */
+    --host-accent: #0f766e;
 }
 
 :root[data-theme='dark'] {
@@ -67,6 +69,7 @@
     --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 28px rgb(0 0 0 / 40%);
     --glow: radial-gradient(60% 70% at 70% 20%, rgb(45 212 191 / 14%), transparent 70%), radial-gradient(50% 60% at 10% 0%, rgb(0 85 90 / 30%), transparent 70%);
     --dot: #1b2c32;
+    --host-accent: #2dd4bf;
     color-scheme: dark;
 }
 
@@ -131,7 +134,10 @@ a { text-underline-offset: 0.2em; }
 .d-brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .d-brand .d-wordmark { display: grid; line-height: 1.05; }
 .d-brand .d-wordmark b { font: 700 1.05rem/1.1 var(--display); letter-spacing: -0.01em; }
-.d-brand .d-wordmark small { font: 500 0.72rem/1.2 var(--font); color: var(--accent); }
+.d-brand .d-wordmark small { font: 500 0.72rem/1.2 var(--font); color: var(--host-accent); }
+/* The associated organization of the product, after the mark of Didactika. */
+.d-brand-org { gap: 0.5rem; }
+.d-brand-org img { display: block; width: auto; height: 1.75rem; flex: none; }
 .d-head-tools { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
 .d-head-mid { display: flex; align-items: center; gap: 0.6rem; margin-inline-start: 0.5rem; }
 
@@ -178,7 +184,7 @@ a { text-underline-offset: 0.2em; }
     border-radius: 12px; background: var(--panel-2); color: var(--muted); font: 400 0.875rem var(--font); cursor: pointer;
 }
 .d-search-btn:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
-.d-search-btn span { flex: 1; text-align: start; }
+.d-search-btn span { flex: 1; min-width: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
 .d-kbd {
     padding: 0.1rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 500 0.7rem var(--mono); color: var(--muted);
 }
@@ -199,6 +205,9 @@ dialog.d-search::backdrop { background: rgb(2 8 10 / 60%); backdrop-filter: blur
 .d-search-hit span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.82rem; }
 .d-search-hit mark { background: transparent; color: var(--accent); font-weight: 600; }
 .d-search-hit em { font: 500 0.7rem var(--mono); color: var(--accent); font-style: normal; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* With the mark of an associated organization the header has no room for the chip of the product below this width; the page already names it. */
+@media (max-width: 80rem) { .d-head:has(.d-brand-org) .d-head-mid .d-dd-link { display: none; } }
 
 /* Starlight shows its own search and theme controls; the header of Didactika draws them. */
 @media (max-width: 62rem) { .d-hide-md { display: none !important; } }
@@ -254,7 +263,7 @@ dialog.d-search::backdrop { background: rgb(2 8 10 / 60%); backdrop-filter: blur
 .sl-markdown-content video { display: block; width: 100%; height: auto; max-height: min(36rem, 80vh); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); box-shadow: var(--shadow); }
 .sl-markdown-content blockquote { border-inline-start: 3px solid var(--accent); background: var(--panel); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.7rem 1rem; color: var(--muted); }
 
-/* The callouts: a card with a coloured top edge, as in the design system. */
+/* The callouts: a card with a colored top edge, as in the design system. */
 .starlight-aside {
     padding: 1rem 1.1rem 1.05rem; border: 1px solid var(--line); border-top: 3px solid var(--aside-color, var(--accent)); border-radius: var(--radius);
     background: var(--panel); box-shadow: none;
@@ -305,6 +314,11 @@ a.d-chip:hover { color: var(--ink); }
 .d-footer { position: relative; z-index: 31; margin-top: 3rem; border-top: 1px solid var(--line); background: var(--panel); }
 .d-footer-in { display: grid; gap: 1.1rem; max-width: 76rem; margin: 0 auto; padding: 1.5rem 1.25rem 1rem; }
 .d-foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; }
+.d-foot-orgs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; color: var(--muted); font-size: 0.8rem; }
+.d-foot-orgs .d-collabs-label { display: inline; }
+.d-foot-orgs a { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); font-weight: 600; text-decoration: none; }
+.d-foot-orgs a:hover { color: var(--ink); }
+.d-foot-orgs img { width: auto; height: 1.5rem; }
 .d-foot-brand { display: flex; align-items: center; gap: 0.85rem; min-width: 0; max-width: 22rem; color: var(--ink); text-decoration: none; }
 .d-foot-brand b { display: block; font: 700 0.98rem/1.2 var(--display); }
 .d-foot-brand span span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
@@ -442,7 +456,7 @@ a.d-chip:hover { color: var(--ink); }
 .d-section h2 { margin: 0; font: 700 1.9rem/1.2 var(--display); letter-spacing: -0.02em; }
 .d-section > .d-wrap > p, .d-lead2 { margin: 0.6rem 0 0; color: var(--muted); max-width: 40rem; }
 
-.d-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.1rem; margin-top: 1.8rem; }
+.d-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 1.1rem; margin-top: 1.8rem; }
 .d-product {
     position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
     background: var(--panel); color: var(--ink); text-decoration: none; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -450,9 +464,10 @@ a.d-chip:hover { color: var(--ink); }
 .d-product:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow); }
 .d-product-top { display: flex; align-items: center; gap: 0.9rem; }
 .d-tile { display: grid; place-items: center; flex: none; width: 3.2rem; height: 3.2rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
-.d-tile img { width: 2.1rem; height: 2.1rem; }
+.d-tile img { width: 2.1rem; height: 2.1rem; object-fit: contain; }
 .d-tile .mi { width: 1.7rem; height: 1.7rem; color: var(--accent); }
 .d-tile.soft { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); }
+.d-product-org { display: block; margin-bottom: 0.15rem; color: var(--muted); font: 600 0.68rem var(--font); letter-spacing: 0.07em; text-transform: uppercase; }
 .d-product h3 { margin: 0; font: 700 1.2rem/1.2 var(--display); letter-spacing: -0.01em; }
 .d-product code { font: 500 0.72rem var(--mono); color: var(--muted); }
 .d-product p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; flex: 1; }
@@ -482,6 +497,15 @@ a.d-chip:hover { color: var(--ink); }
     .d-hero-card { display: none; }
     .d-stats { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ------------------------------------------- associated organizations ---- */
+
+.d-org { margin-top: 2.2rem; scroll-margin-top: calc(var(--head-h) + 1rem); }
+.d-org-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; }
+.d-org-head h3 { margin: 0; }
+.d-org-head img { display: block; width: auto; height: 6rem; }
+.d-org-head p { margin: 0; color: var(--muted); }
+.d-org .d-grid { margin-top: 1.2rem; }
 
 /* --------------------------------------------------------------- the product ---- */
 
@@ -563,7 +587,7 @@ a.d-feature:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--li
 .d-head-search .d-search-btn { width: 100%; min-width: 0; }
 .d-head-tools { margin-inline-start: auto; }
 
-/* Small screens: the mark alone, the search as a button, the colour and the language, and room for the button of the menu of Starlight. */
+/* Small screens: the mark alone, the search as a button, the color and the language, and room for the button of the menu of Starlight. */
 @media (max-width: 62rem) {
     .d-head { gap: 0.5rem; padding-inline: 0.75rem 3.9rem; }
     .d-head-search { flex: 0 0 auto; max-width: none; margin-inline-start: auto; }
@@ -575,6 +599,11 @@ a.d-feature:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--li
 }
 @media (max-width: 26rem) {
     .d-dd > summary .d-code { display: none; }
+}
+/* Room for the mark of an associated organization on the narrowest phones. */
+@media (max-width: 22.5rem) {
+    .d-head:has(.d-brand-org) { gap: 0.3rem; padding-inline-start: 0.5rem; }
+    .d-brand-org img { height: 1.5rem; }
 }
 
 /* On a small screen the header has no room for the product and its versions, so the menu opens with them. */
@@ -598,7 +627,7 @@ a.d-feature:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--li
 .d-empty p, .d-more p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
 @media (max-width: 40rem) { .d-stats-3 { grid-template-columns: 1fr; } .d-empty, .d-more { grid-template-columns: auto 1fr; } .d-more .d-btn { grid-column: 1 / -1; justify-content: center; } }
 
-/* The header already has the colour and the language, so the menu of a small screen does not repeat them. */
+/* The header already has the color and the language, so the menu of a small screen does not repeat them. */
 .mobile-preferences { display: none; }
 .d-pill { text-decoration: none; color: var(--ink); }
 

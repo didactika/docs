@@ -4,7 +4,7 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {after, before, describe, it} from 'node:test';
-import {lineLabel, moodleVersion, readComponent, readPackageJson, readProduct, readVersionPhp} from './source.ts';
+import {lineLabel, moodleVersion, readComponent, readLicense, readPackageJson, readProduct, readVersionPhp} from './source.ts';
 
 const versionPhp = (release: string, low: number, high: number): string =>
     `<?php\n$plugin->version = 2026110700;\n$plugin->release   = '${release}';\n$plugin->supported = [${low}, ${high}];\n`;
@@ -114,6 +114,82 @@ describe('package.json', () => {
         assert.equal(readPackageJson('{"name": "demo-service"}'), undefined);
         assert.equal(readPackageJson('{"version": "next"}'), undefined);
         assert.equal(readPackageJson('not json'), undefined);
+    });
+});
+
+describe('the license of a package', () => {
+    it('is the SPDX identifier of its package.json', () => {
+        assert.equal(readLicense('{"license": "MIT"}'), 'MIT');
+        assert.equal(readLicense('{"license": "(MIT OR Apache-2.0)"}'), '(MIT OR Apache-2.0)');
+    });
+
+    it('is unknown when the package declares none', () => {
+        for (const json of ['{}', '{"license": "UNLICENSED"}', '{"license": "SEE LICENSE IN LICENSE"}', 'not json']) {
+            assert.equal(readLicense(json), null, json);
+        }
+    });
+});
+
+describe('a package whose default branch is master', () => {
+    let origin: string;
+    let repo: string;
+    const git = (folder: string, ...args: string[]): string => execFileSync('git', ['-C', folder, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+    const write = (path: string, content: string): void => {
+        mkdirSync(dirname(join(origin, path)), {recursive: true});
+        writeFileSync(join(origin, path), content);
+    };
+    const commit = (version: string, docs: boolean): void => {
+        write('package.json', JSON.stringify({name: '@demo/core', version, license: 'MIT'}));
+        if (docs) {
+            write('docs/docs.json', JSON.stringify({kind: 'package', slug: 'demo-core', title: {en: 'Core'}, summary: {en: 'A core.'}}));
+            write('docs/en/index.md', `---\ntitle: ${version}\n---\n`);
+        }
+        git(origin, 'add', '-A');
+        git(origin, 'commit', '-q', '--allow-empty', '-m', version);
+    };
+
+    before(() => {
+        origin = mkdtempSync(join(tmpdir(), 'docs-master-'));
+        git(origin, 'init', '-q', '-b', 'master');
+        git(origin, 'config', 'user.name', 'Test');
+        git(origin, 'config', 'user.email', 'test@example.com');
+        commit('1.0.0', false);
+        git(origin, 'branch', 'release/1.x');
+        commit('2.0.0', true);
+        git(origin, 'branch', 'v2.x');
+        git(origin, 'branch', 'release/2.x');
+        git(origin, 'checkout', '-q', '-b', 'release/3.x');
+        rmSync(join(origin, 'docs'), {recursive: true});
+        commit('3.0.0', false);
+        git(origin, 'checkout', '-q', '-b', 'v4.x', 'master');
+        commit('4.0.0', true);
+        git(origin, 'checkout', '-q', '-b', 'feature/other', 'master');
+        commit('5.0.0', true);
+        git(origin, 'checkout', '-q', 'master');
+        repo = `${origin}-clone`;
+        execFileSync('git', ['clone', '-q', origin, repo]);
+        git(repo, 'checkout', '-q', '-b', 'local-work');
+    });
+
+    after(() => {
+        rmSync(origin, {recursive: true, force: true});
+        rmSync(repo, {recursive: true, force: true});
+    });
+
+    it('describes the product from the default branch of the clone, whatever is checked out', () => {
+        const product = readProduct(repo);
+        assert.equal(product.defaultBranch, 'master');
+        assert.equal(product.docs?.slug, 'demo-core');
+    });
+
+    it('reads a repository without a remote from master when it has no main', () => {
+        assert.equal(readProduct(origin).defaultBranch, 'master');
+    });
+
+    it('adds the major branches that have docs, each complete by itself, and warns about a second line of the default major', () => {
+        const product = readProduct(repo);
+        assert.deepEqual(product.lines.map((line) => [line.id, line.branch, line.license, line.extends]), [['v2', 'master', 'MIT', null], ['v4', 'v4.x', 'MIT', null]]);
+        assert.deepEqual(product.issues.map((issue) => [issue.level, issue.code, issue.line]).sort(), [['warning', 'duplicate-line', 'release/2.x'], ['warning', 'duplicate-line', 'v2.x']]);
     });
 });
 

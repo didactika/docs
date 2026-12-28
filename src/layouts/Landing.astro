@@ -1,6 +1,6 @@
 ---
 /**
- * The layout of the pages that are not documentation (the home and the catalog): the same header, colours and fonts as the documentation,
+ * The layout of the pages that are not documentation (the home and the catalog): the same header, colors and fonts as the documentation,
  * without the navigation of a product.
  */
 import '../styles/didactika.css';
@@ -33,7 +33,7 @@ const language = site().languages.find((candidate) => candidate.code === lang);
         <meta property="og:image" content="https://docs.didactika.org/brand/og-image.png" />
         {site().languages.map((candidate) => <link rel="alternate" hreflang={candidate.code} href={`/${candidate.code}/`} />)}
         <script is:inline>
-            // The colour theme before the first paint, from the same key Starlight uses.
+            // The color theme before the first paint, from the same key Starlight uses.
             (function () {
                 var theme = null;
                 // ?mode=dark or ?mode=light opens the page in that theme, as in the design system.

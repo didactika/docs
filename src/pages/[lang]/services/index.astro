@@ -1,5 +1,6 @@
 ---
 /** The catalog of the services of Didactika. */
+import AssociatedOrganizations from '../../../components/AssociatedOrganizations.astro';
 import MIcon from '../../../components/MIcon.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import Landing from '../../../layouts/Landing.astro';
@@ -40,4 +41,5 @@ const services = productsOf('service');
             }
         </div>
     </section>
+    <AssociatedOrganizations lang={lang} kind="service" />
 </Landing>
