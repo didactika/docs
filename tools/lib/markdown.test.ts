@@ -153,6 +153,7 @@ describe('the pages of a technical model', () => {
         assert.equal(firstParagraph('| a | b |\n| - | - |\n\nHow it is [built](x.md). Second sentence.'), 'How it is built. Second sentence.');
         assert.equal(firstParagraph('| a |\n'), undefined);
         assert.equal(firstParagraph('- a list\n\n**New dashboard** asks for a name.'), 'New dashboard asks for a name.');
+        assert.equal(firstParagraph('The _order_ `file_deleted` ends cancel_captioning and `__init`.'), 'The order file_deleted ends cancel_captioning and __init.');
     });
 });
 
