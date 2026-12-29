@@ -775,3 +775,31 @@ a.d-feature:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--li
     *, *::before, *::after { transition: none !important; animation: none !important; }
     :is(.d-product, a.d-feature, .d-stack a, .d-pager .pagination-links a):hover { transform: none; }
 }
+
+/* -------------------------------------------------------------- installed app ---- */
+
+/* The room a notch, a rounded corner and a home bar take, which is none on most screens. */
+:root { --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px); --head-h: calc(3.75rem + var(--safe-top)); }
+.page > .header, .d-top { box-sizing: border-box; padding-top: var(--safe-top); -webkit-user-select: none; user-select: none; }
+.d-head { padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right)); }
+.d-footer-in { padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right)); padding-bottom: calc(1rem + var(--safe-bottom)); }
+@media (max-width: 49.99rem) {
+    :root[data-has-sidebar] .d-head { padding-inline-end: calc(max(var(--gutter), var(--safe-right)) + var(--control-h) + 0.35rem); }
+    .sl-menu-button.sl-menu-button { inset-inline-end: max(var(--gutter), var(--safe-right)); top: calc(var(--safe-top) + (3.75rem - var(--control-h)) / 2); }
+    .main-frame { padding-inline: var(--safe-left) var(--safe-right); }
+}
+.sidebar-pane { padding-inline-start: var(--safe-left); overscroll-behavior: contain; }
+.sidebar-content { padding-bottom: calc(1rem + var(--safe-bottom)); }
+dialog.d-search { margin-top: calc(5rem + var(--safe-top)); max-height: min(34rem, calc(100vh - 6rem - var(--safe-top) - var(--safe-bottom))); }
+.d-search-body { overscroll-behavior: contain; }
+
+/* The way back of an installed window, only when there is a page to go back to. */
+.d-back { display: none; flex: none; }
+@media (display-mode: standalone) { .d-has-history .d-back { display: inline-grid; } }
+
+.d-install { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+.d-install[hidden] { display: none; }
+.d-install-btn { background: var(--panel); cursor: pointer; }
+.d-install-hint { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.d-side-install { display: none; }
+@media (max-width: 49.99rem) { .d-side-install { display: block; } }

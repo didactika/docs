@@ -39,6 +39,9 @@ const logo = '/brand/didactika-logo.png';
 ---
 
 <div class="d-head">
+    <button type="button" class="d-iconbtn d-back" data-back aria-label={t(lang, 'back')} title={t(lang, 'back')}>
+        <MIcon name="arrow-back-rounded" />
+    </button>
     <a class="d-brand" href={`/${lang}/`}>
         <Logo />
         <span class="d-wordmark"><b>Didactika Docs</b><small>{t(lang, 'brandBy')}</small></span>
@@ -113,6 +116,10 @@ const logo = '/brand/didactika-logo.png';
         </a>
     </div>
 </div>
+
+<script>
+    import '../scripts/app.ts';
+</script>
 
 <script is:inline>
     document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {

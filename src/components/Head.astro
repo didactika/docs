@@ -1,0 +1,8 @@
+---
+/** The head of Starlight, plus what the installable app needs (see AppHead.astro). */
+import Default from '@astrojs/starlight/components/Head.astro';
+import AppHead from './AppHead.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+<AppHead lang={Astro.locals.starlightRoute.lang} />

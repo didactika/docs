@@ -123,5 +123,12 @@
   "resources": "Resources",
   "diagramView": "Diagram view",
   "diagramDrawing": "Diagram",
-  "diagramSource": "UML code"
+  "diagramSource": "UML code",
+  "back": "Back",
+  "install": "Install app",
+  "installHint": "In Safari, choose Share, then Add to Home Screen.",
+  "offlineTitle": "You are offline",
+  "offlineText": "You have not visited this page yet, so there is no copy of it. The pages you have read still open.",
+  "offlineRetry": "Try again",
+  "offlineHome": "Go to the home page"
 }

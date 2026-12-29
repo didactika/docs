@@ -123,5 +123,12 @@
   "resources": "Recursos",
   "diagramView": "Vista del diagrama",
   "diagramDrawing": "Diagrama",
-  "diagramSource": "Código UML"
+  "diagramSource": "Código UML",
+  "back": "Atrás",
+  "install": "Instalar la app",
+  "installHint": "En Safari, pulsa Compartir y después Añadir a pantalla de inicio.",
+  "offlineTitle": "Sin conexión",
+  "offlineText": "Todavía no has visitado esta página, así que no hay copia. Las páginas que ya has leído siguen abriéndose.",
+  "offlineRetry": "Reintentar",
+  "offlineHome": "Ir a la portada"
 }

@@ -58,6 +58,14 @@ const compact = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" w
 </svg>
 `;
 
+/** The icon a phone may cut to any shape: the tile fills the square and the book stays inside the circle that is never cut. */
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${TEAL}"/><stop offset="1" stop-color="${DEEP}"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#tile)"/>
+  ${whiteLogo(106, 106, 300)}
+</svg>
+`;
+
 writeFileSync(join(brand, 'docs-icon.svg'), full);
 writeFileSync(join(brand, 'favicon.svg'), compact);
 writeFileSync(join(root, 'public', 'favicon.svg'), compact);
@@ -91,8 +99,10 @@ writeFileSync(join(root, 'public', 'favicon.ico'), ico(small));
 writeFileSync(join(root, 'public', 'favicon-16x16.png'), small[0].data);
 writeFileSync(join(root, 'public', 'favicon-32x32.png'), small[1].data);
 
-writeFileSync(join(brand, 'apple-touch-icon.png'), await png(full, 180));
-writeFileSync(join(root, 'public', 'apple-touch-icon.png'), await png(full, 180));
+const touch = await sharp(await png(full, 180)).flatten({background: '#fff'}).png().toBuffer();
+writeFileSync(join(brand, 'apple-touch-icon.png'), touch);
+writeFileSync(join(root, 'public', 'apple-touch-icon.png'), touch);
 writeFileSync(join(brand, 'android-chrome-192x192.png'), await png(full, 192));
 writeFileSync(join(brand, 'android-chrome-512x512.png'), await png(full, 512));
-console.log('brand: docs-icon.svg, favicon.svg, favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, android-chrome-192x192.png, android-chrome-512x512.png');
+writeFileSync(join(brand, 'maskable-512x512.png'), await png(maskable, 512));
+console.log('brand: docs-icon.svg, favicon.svg, favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, android-chrome-192x192.png, android-chrome-512x512.png, maskable-512x512.png');

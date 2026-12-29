@@ -102,6 +102,7 @@ export default defineConfig({
             locales,
             // The header, the title of a page, the navigation and the foot are drawn by the components of Didactika (src/components).
             components: {
+                Head: './src/components/Head.astro',
                 Header: './src/components/Header.astro',
                 PageTitle: './src/components/PageTitle.astro',
                 Sidebar: './src/components/Sidebar.astro',

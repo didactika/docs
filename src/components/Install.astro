@@ -1,0 +1,22 @@
+---
+/**
+ * The entry to install the site as an app. It stays hidden until the browser says it can (see src/scripts/app.ts); on an iPhone, where the
+ * browser has no such button, it explains how.
+ */
+import MIcon from './MIcon.astro';
+import {t} from '../lib/site';
+
+interface Props {
+    lang: string;
+}
+
+const {lang} = Astro.props;
+---
+
+<div class="d-install" data-install hidden>
+    <button type="button" class="d-pill d-install-btn" data-install-button>
+        <MIcon name="install-mobile-rounded" />
+        {t(lang, 'install')}
+    </button>
+    <p class="d-install-hint" data-install-hint hidden>{t(lang, 'installHint')}</p>
+</div>
