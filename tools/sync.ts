@@ -35,6 +35,7 @@ import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
 import {organisationOfRepo, parseOrganizations} from './lib/organizations.ts';
 import {redirectAddresses, resolveRedirects} from './lib/redirects.ts';
+import {redirectUnpublished, unlinkUnpublished, withoutUnpublished} from './lib/unpublished.ts';
 import {parseWorktrees} from './lib/worktrees.ts';
 import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, switchDiagrams, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
 import {parseFrontmatter, resolveProduct, type Issue, type LanguageDef} from './lib/resolve.ts';
@@ -238,7 +239,7 @@ for (const entry of manifest.products) {
         issues.push({level: 'error', code: 'no-license', line: line.id, path: 'package.json', product: label, message: `${line.branch} has no package.json with an SPDX license.`});
     }
 
-    const resolution = resolveProduct(product.lines, languages);
+    const resolution = resolveProduct(withoutUnpublished(product.lines), languages);
     issues.push(...resolution.issues.map((issue) => ({...issue, product: label})));
 
     const newest = product.lines[product.lines.length - 1];
@@ -258,6 +259,7 @@ for (const entry of manifest.products) {
         [...languages.map((language) => language.code), ...product.lines.map((line) => line.id)],
     );
     issues.push(...moved.issues.map((issue) => ({...issue, product: label})));
+    redirectUnpublished(moved.lines, resolution.lines.map((line) => ({id: line.id, pageIds: line.pages.filter((page) => page.lang === sourceCode).map((page) => page.id)})));
     Object.assign(redirects, redirectAddresses({path: `/${kindDir}/${docs.slug}`, newest: newest.id, languages: languages.map((language) => language.code)}, moved.lines));
 
     for (const line of resolution.lines) {
@@ -272,7 +274,7 @@ for (const entry of manifest.products) {
         for (const page of line.pages) {
             const parsed = parseFrontmatter(page.shown.content);
             // A page that starts with a heading (a README, a card of a technical model) is titled by it.
-            const heading = takeHeading(parsed.body);
+            const heading = takeHeading(unlinkUnpublished(parsed.body));
             const data: Record<string, unknown> = {...parsed.data, ...(heading.title ? {title: heading.title} : {})};
             const pumlOf = (path: string): string | undefined =>
                 /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(path) ? undefined : line.assets.get(posix.join(page.shown.lang, posix.dirname(page.id), path.replace(/\.svg$/, '.puml')))?.content;

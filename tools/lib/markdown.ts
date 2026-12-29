@@ -17,7 +17,7 @@
 const ASIDES: Record<string, string> = {NOTE: 'note', TIP: 'tip', IMPORTANT: 'caution', WARNING: 'caution', CAUTION: 'danger'};
 
 /** Applies `change` to the text outside fenced code blocks and keeps the code as it is. */
-function outsideFences(markdown: string, change: (text: string) => string): string {
+export function outsideFences(markdown: string, change: (text: string) => string): string {
     const parts = markdown.split(/(^(?:```|~~~)[^\n]*\n[\s\S]*?^(?:```|~~~)[ \t]*$)/m);
     return parts.map((part, index) => (index % 2 === 1 ? part : change(part))).join('');
 }
