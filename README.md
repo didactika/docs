@@ -95,6 +95,7 @@ A page is `docs/<language>/<path>.md` in the repository of the product, with a f
 - **Sections:** the first folder of a page is its section, shown in this order: `getting-started`, `concepts`, `guides`, `reference`, `studies` (measurements and comparisons behind a decision) and `technical`.
 - **Contracts of a service:** the files of `docs/api/` (`openapi.yaml`, `asyncapi.yaml`) are published as they are; link them as `[OpenAPI document](asset:api/openapi.yaml)`.
 - **Guides by reader:** the folders `students`, `teachers`, `managers`, `administrators` and `developers` of `guides/` are shown by name, in that order, after the other guides.
+- **Diagrams:** an svg image alone on its line that is followed by a `plantuml` fence, or that has a `.puml` of the same name next to it, is shown as one block that switches between the drawing and its UML code; the fence wins over the file. A one-line paragraph just before it that ends in a link to that `.puml` is left out, as the switch replaces it.
 - **Images and videos:** an image is never wider than the text nor than itself. A PNG in `_assets/<language>/` is a capture taken at scale 2 and is shown at half its pixels. A `<video controls src="asset:…">` takes the width of the text.
 
 ## Moving a page

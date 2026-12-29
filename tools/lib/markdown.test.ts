@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {addComponentImports, alertsToAsides, resolveAssetLinks, resolvePageLinks, transformBody, resolveRelativeLinks, takeHeading, firstParagraph, pngSize, sizeImages} from './markdown.ts';
+import {addComponentImports, alertsToAsides, resolveAssetLinks, resolvePageLinks, transformBody, resolveRelativeLinks, takeHeading, firstParagraph, pngSize, sizeImages, switchDiagrams} from './markdown.ts';
 
 describe('addComponentImports around fenced code', () => {
     const fence = '```bash\nls\n```';
@@ -201,5 +201,77 @@ describe('sizeImages by the address of the assets', () => {
     it('leaves alone an image of unknown size or of another address', () => {
         const text = `![a](${base}/en/other.svg)\n![b](https://example.org/technical/model.svg)`;
         assert.equal(sizeImages(text, '.md', sizeOf, `${base}/`), text);
+    });
+});
+
+describe('switchDiagrams', () => {
+    const labels = {group: 'Diagram view', drawing: 'Diagram', source: 'UML code'};
+    const none = (): undefined => undefined;
+    const puml = (path: string) => (path === './specification.svg' ? '@startuml\r\nA --> B\r\n@enduml\r\n' : undefined);
+    const image = '![Specification](./specification.svg)';
+    const code = '@startuml\nA --> B\n@enduml';
+    const block = (drawing: string, source: string) =>
+        [
+            '<div class="d-diagram">',
+            '<div class="d-diagram-bar" role="group" aria-label="Diagram view">',
+            '<button type="button" data-diagram-view="drawing" aria-pressed="true">Diagram</button>',
+            '<button type="button" data-diagram-view="source" aria-pressed="false">UML code</button>',
+            '</div>',
+            '<div class="d-diagram-views">',
+            `<div data-view="drawing">\n\n${drawing}\n\n</div>`,
+            `<div data-view="source" data-pagefind-ignore hidden>\n\n\`\`\`text\n${source}\n\`\`\`\n\n</div>`,
+            '</div>',
+            '</div>',
+        ].join('\n');
+
+    it('puts a drawing and the plantuml fence that follows it in one block', () => {
+        const page = `Before.\n\n${image}\n\n\`\`\`plantuml sequence\n${code}\n\`\`\`\n\nAfter.`;
+        assert.equal(switchDiagrams(page, none, labels), `Before.\n\n${block(image, code)}\n\nAfter.`);
+        assert.equal(switchDiagrams(page.replace(/\n/g, '\r\n'), none, labels), `Before.\n\n${block(image, code)}\n\nAfter.`);
+    });
+
+    it('takes the code from the .puml next to a drawing', () => {
+        assert.equal(switchDiagrams(`${image}\nAfter.`, puml, labels), `${block(image, code)}\n\nAfter.`);
+    });
+
+    it('leaves alone a drawing without code and a fence without a drawing', () => {
+        const page = `![d](./other.svg)\n\nText.\n\n\`\`\`plantuml\n${code}\n\`\`\`\n\n| [t](./specification.svg) |\n`;
+        assert.equal(switchDiagrams(page, puml, labels), page);
+    });
+
+    it('takes out the paragraph that only sends to the .puml of the drawing', () => {
+        for (const line of ['Behaviour source of truth: [specification.puml](./specification.puml)', 'Fuente de verdad del comportamiento: [specification.puml](./specification.puml)']) {
+            assert.equal(switchDiagrams(`## Specification\n\n${line}\n\n${image}\n`, puml, labels), `## Specification\n\n${block(image, code)}\n`);
+        }
+    });
+
+    it('keeps a paragraph with more to say, or that sends to another file', () => {
+        for (const text of [
+            'See [specification.puml](./specification.puml) before changing it.',
+            'See [the other](./other.puml)',
+            'Two lines,\nsee [specification.puml](./specification.puml)',
+        ]) {
+            assert.equal(switchDiagrams(`${text}\n\n${image}`, puml, labels), `${text}\n\n${block(image, code)}`);
+        }
+    });
+
+    it('makes a block of each drawing of a page, and prefers the fence to the .puml', () => {
+        const other = '![Other](./other.svg)';
+        const page = `${image}\n\n\`\`\`plantuml\nfenced\n\`\`\`\n\n${other}\n\n\`\`\`plantuml\nsecond\n\`\`\``;
+        assert.equal(switchDiagrams(page, puml, labels), `${block(image, 'fenced')}\n\n${block(other, 'second')}`);
+    });
+
+    it('leaves alone an image inside a fence', () => {
+        const page = `\`\`\`\`md\n\`\`\`plantuml\n\`\`\`\n${image}\n\`\`\`\`\n\n~~~md\n${image}\n~~~`;
+        assert.equal(switchDiagrams(page, puml, labels), page);
+    });
+
+    it('uses a fence longer than any in the code', () => {
+        assert.match(switchDiagrams(image, () => '```\nx\n```', labels), /\n````text\n```\nx\n```\n````\n/);
+    });
+
+    it('is not taken for the description of a page', () => {
+        const page = switchDiagrams(`${image}\n\nThe prose.`, () => 'a\n\nb', labels);
+        assert.equal(firstParagraph(page), 'The prose.');
     });
 });

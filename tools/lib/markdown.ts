@@ -7,6 +7,7 @@
  *   and language, so a link never leaves the version the reader is in. An anchor may follow: `page:guides/install#step-2`.
  * - A file of the documentation, `asset:shot.png` (in the `_assets` folder), becomes its address in the version the reader is in.
  * - A page written in MDX uses the components of the site without importing them: the imports it needs are added.
+ * - A diagram that comes with its PlantUML becomes one block that shows the drawing or its code (`switchDiagrams`).
  *
  * Fenced code is left as it is.
  *
@@ -106,6 +107,121 @@ export function sizeImages(markdown: string, ext: string, sizeOf: (path: string)
     );
 }
 
+/** The texts of the control of a diagram, in the language of the address of the page. */
+export interface DiagramLabels {
+    group: string;
+    drawing: string;
+    source: string;
+}
+
+interface Fence {
+    info: string;
+    /** Index of the closing line, or of the last line when the fence is not closed. */
+    end: number;
+}
+
+/** The fenced block that opens at `lines[start]`, when one does. */
+function fenceAt(lines: string[], start: number): Fence | undefined {
+    const open = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})(.*)$/.exec(lines[start] ?? '');
+    if (!open) {
+        return undefined;
+    }
+    const close = new RegExp(`^ {0,3}${open[1][0]}{${open[1].length},}[ \\t]*$`);
+    let end = start + 1;
+    while (end < lines.length - 1 && !close.test(lines[end])) {
+        end++;
+    }
+    return {info: open[2].trim(), end: Math.min(end, lines.length - 1)};
+}
+
+/** Takes out of `out` its last paragraph when it is a single line of prose that ends in a link to `file`. */
+function dropSourceLink(out: string[], file: string): void {
+    let last = out.length - 1;
+    while (last >= 0 && out[last].trim() === '') {
+        last--;
+    }
+    if (last < 0 || (last > 0 && out[last - 1].trim() !== '') || /^(?:\s|[#>|]|[-*+]\s|\d+[.)]\s)/.test(out[last])) {
+        return;
+    }
+    const target = /\[[^\]]*\]\(([^)\s]+)\)[ \t]*$/.exec(out[last])?.[1];
+    if (target?.replace(/^\.\//, '') === file.replace(/^\.\//, '')) {
+        out.length = last;
+    }
+}
+
+/** The markup of a diagram: the control, the drawing and the code, with the blank lines that keep Markdown working inside. */
+function diagramBlock(image: string, source: string, labels: DiagramLabels): string[] {
+    const ticks = '`'.repeat(Math.max(3, ...Array.from(source.matchAll(/^ {0,3}(`{3,})/gm), (match) => match[1].length + 1)));
+    const button = (view: 'drawing' | 'source', pressed: boolean): string => `<button type="button" data-diagram-view="${view}" aria-pressed="${pressed}">${attribute(labels[view])}</button>`;
+    return [
+        '<div class="d-diagram">',
+        `<div class="d-diagram-bar" role="group" aria-label="${attribute(labels.group)}">`,
+        button('drawing', true),
+        button('source', false),
+        '</div>',
+        '<div class="d-diagram-views">',
+        '<div data-view="drawing">',
+        '',
+        image,
+        '',
+        '</div>',
+        '<div data-view="source" data-pagefind-ignore hidden>',
+        '',
+        `${ticks}text`,
+        ...source.split('\n'),
+        ticks,
+        '',
+        '</div>',
+        '</div>',
+        '</div>',
+    ];
+}
+
+/**
+ * Puts each drawing that comes with its PlantUML in one block that shows one or the other. The code is the `plantuml` fence that follows
+ * an svg image or, without one, what `sourceOf` gives for the path of the image as it is written: the `.puml` next to it. A paragraph of
+ * one line before the image that ends in a link to that `.puml` is taken out, as the block replaces it. Any other image is left as it is.
+ * It works on the page as it is written, before its links are resolved.
+ */
+export function switchDiagrams(markdown: string, sourceOf: (path: string) => string | undefined, labels: DiagramLabels): string {
+    const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+    const out: string[] = [];
+    for (let index = 0; index < lines.length; index++) {
+        const fence = fenceAt(lines, index);
+        if (fence) {
+            out.push(...lines.slice(index, fence.end + 1));
+            index = fence.end;
+            continue;
+        }
+        const image = /^!\[[^\]]*\]\(([^)\s]+\.svg)(?:\s+"[^"]*")?\)[ \t]*$/.exec(lines[index]);
+        if (!image) {
+            out.push(lines[index]);
+            continue;
+        }
+        let next = index + 1;
+        while (next < lines.length && lines[next].trim() === '') {
+            next++;
+        }
+        const written = fenceAt(lines, next);
+        const fenced = written && /^plantuml(?:\s|$)/.test(written.info) ? written : undefined;
+        const source = fenced ? lines.slice(next + 1, fenced.end).join('\n') : sourceOf(image[1])?.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trimEnd();
+        if (source === undefined) {
+            out.push(lines[index]);
+            continue;
+        }
+        dropSourceLink(out, image[1].replace(/\.svg$/, '.puml'));
+        if (out.length > 0 && out[out.length - 1].trim() !== '') {
+            out.push('');
+        }
+        out.push(...diagramBlock(lines[index], source, labels));
+        index = fenced ? fenced.end : index;
+        if (index + 1 < lines.length && lines[index + 1].trim() !== '') {
+            out.push('');
+        }
+    }
+    return out.join('\n');
+}
+
 /** The components an MDX page may use without importing them, where each comes from, and whether it is a default export. */
 const COMPONENTS: Array<{names: string[]; from: string; named: boolean}> = [
     {names: ['Steps', 'Card', 'CardGrid', 'LinkCard', 'Tabs', 'TabItem', 'Badge', 'FileTree'], from: '@astrojs/starlight/components', named: true},
@@ -189,9 +305,13 @@ export function takeHeading(body: string): {title?: string; body: string} {
     return {title: match[1].replace(/`/g, ''), body: body.replace(/\r\n/g, '\n').slice(match[0].length).replace(/^\n+/, '')};
 }
 
-/** A short description for a page that has none: its first paragraph of prose, without Markdown, cut at a sentence. */
+/**
+ * A short description for a page that has none: its first paragraph of prose, without Markdown, cut at a sentence. The blocks of
+ * `switchDiagrams` are not prose.
+ */
 export function firstParagraph(body: string, limit = 180): string | undefined {
-    for (const block of body.replace(/\r\n/g, '\n').split(/\n{2,}/)) {
+    const prose = body.replace(/\r\n/g, '\n').replace(/^<div class="d-diagram">[\s\S]*?^<\/div>\n<\/div>\n<\/div>$/gm, '');
+    for (const block of prose.split(/\n{2,}/)) {
         const text = block.trim();
         if (text === '' || /^(?:[|#>!<`:]|[-*+]\s|\d+\.|---)/.test(text)) {
             continue;
