@@ -5,6 +5,7 @@
  * that leads to the full list. Everything comes from GitHub (tools/project.ts). Below it, the organizations associated with Didactika
  * (organizations.json). On a page of a product of one of them, the copyright and the license of the bar are the ones of that product.
  */
+import Install from './Install.astro';
 import Logo from './Logo.astro';
 import MIcon from './MIcon.astro';
 import {organisationOf, project, site, t} from '../lib/site';
@@ -84,6 +85,8 @@ const avatar = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}s
                 </div>
             )
         }
+
+        <Install lang={lang} />
 
         <div class="d-footer-bar">
             <span>{owner ? `© ${owner.name} · ${license}` : `© ${organization.login} · GPL-3.0-or-later`}</span>

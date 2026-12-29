@@ -114,6 +114,14 @@ Both are page ids: the path without language, version or extension. Every langua
 2. Add it to `manifest.json` (and its organization to `organizations.json` when it is not of Didactika).
 3. Run the build. It reports every missing translation and every file that should not be there.
 
+## Installable app
+
+The site can be installed on phones and computers, and the pages a reader visited open without a connection.
+
+- `src/lib/app.ts` says what the web app manifest of each language holds (`/en/manifest.webmanifest`).
+- `src/lib/worker.js` is the service worker, served at `/sw.js` by `src/pages/sw.js.ts`. A page comes from the network whenever there is one, and every cache has a limit. It is registered on a built site only, never by `npm run dev`.
+- The icons are drawn by `npm run brand`. The screenshots of the install dialog are in `public/brand/app/`: captures of the home at 1280×720 and at 390×844 with scale 2, in English and Spanish.
+
 ## Licence
 
 GPL-3.0-or-later, as Moodle.

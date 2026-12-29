@@ -4,6 +4,7 @@
  * without the navigation of a product.
  */
 import '../styles/didactika.css';
+import AppHead from '../components/AppHead.astro';
 import ProjectFoot from '../components/ProjectFoot.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import {fontPreloads} from '../lib/fonts';
@@ -23,7 +24,7 @@ const language = site().languages.find((candidate) => candidate.code === lang);
 <html lang={lang} dir={language?.dir ?? 'ltr'}>
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
         <meta name="description" content={description} />
         {fontPreloads.map((attributes) => <link {...attributes} />)}
@@ -45,6 +46,7 @@ const language = site().languages.find((candidate) => candidate.code === lang);
                 document.documentElement.dataset.theme = theme;
             })();
         </script>
+        <AppHead lang={lang} />
     </head>
     <body>
         <div class="d-page">

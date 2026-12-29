@@ -1,9 +1,11 @@
 ---
 /**
  * The navigation of a page of a product: only that product, in the version the reader is in, with the versions to switch to on top. The
- * list itself, and the previous and next pages that follow it, are prepared before the page is drawn (see src/routeData.ts).
+ * list itself, and the previous and next pages that follow it, are prepared before the page is drawn (see src/routeData.ts). On a small
+ * screen the menu ends with the entry to install the site.
  */
 import Default from '@astrojs/starlight/components/Sidebar.astro';
+import Install from './Install.astro';
 import MIcon from './MIcon.astro';
 import {localised, productUrl, site} from '../lib/site';
 
@@ -31,6 +33,7 @@ const product = site().products.find((candidate) => candidate.slug === data.prod
     )
 }
 <Default {...Astro.props}><slot /></Default>
+<div class="d-side-install"><Install lang={route.lang} /></div>
 
 <script>
     // A long navigation starts where the page of the reader is, when that link is out of sight.

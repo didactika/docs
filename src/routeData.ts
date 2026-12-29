@@ -33,6 +33,11 @@ function groupOf(entries: Entry[], overview: string): Entry[] | undefined {
 export const onRequest = defineRouteMiddleware((context) => {
     const route = context.locals.starlightRoute;
     route.head.push(...fontPreloads.map((attrs) => ({tag: 'link' as const, attrs})));
+    for (const {tag, attrs} of route.head) {
+        if (tag === 'meta' && attrs?.name === 'viewport') {
+            attrs.content = `${attrs.content}, viewport-fit=cover`;
+        }
+    }
     const data = route.entry.data as {product?: string; line?: string};
     const product = site().products.find((candidate) => candidate.slug === data.product);
     if (!product || !data.line) {

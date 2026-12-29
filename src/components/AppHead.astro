@@ -1,0 +1,28 @@
+---
+/**
+ * What the head of every page adds for the site to be installed as an app: the manifest of its language, the name on an iPhone, and the
+ * color of the frame around the page, which follows the theme the reader chose and not only the one of their device.
+ */
+import {FRAME} from '../lib/app';
+
+interface Props {
+    lang: string;
+}
+
+const {lang} = Astro.props;
+---
+
+<link rel="manifest" href={`/${lang}/manifest.webmanifest`} />
+<meta name="apple-mobile-web-app-title" content="Didactika" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content={FRAME.light} />
+<script is:inline define:vars={{frame: FRAME}}>
+    (function () {
+        var root = document.documentElement;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var paint = function () { meta.content = root.dataset.theme === 'dark' ? frame.dark : frame.light; };
+        new MutationObserver(paint).observe(root, {attributeFilter: ['data-theme']});
+        paint();
+        if (window.navigation ? window.navigation.canGoBack : history.length > 1) { root.classList.add('d-has-history'); }
+    })();
+</script>
