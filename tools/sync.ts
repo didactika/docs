@@ -29,14 +29,14 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {dirname, join, posix, resolve} from 'node:path';
 import sharp from 'sharp';
 import {stringify} from 'yaml';
 import {branchesOf, checkDirectory, directoryPage, type Cache, type DirectoryAnswer} from './lib/directory.ts';
 import {organisationOfRepo, parseOrganizations} from './lib/organizations.ts';
 import {redirectAddresses, resolveRedirects} from './lib/redirects.ts';
 import {parseWorktrees} from './lib/worktrees.ts';
-import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
+import {addComponentImports, firstParagraph, resolveRelativeLinks, pngSize, sizeImages, switchDiagrams, takeHeading, transformBody, type ImageSize} from './lib/markdown.ts';
 import {parseFrontmatter, resolveProduct, type Issue, type LanguageDef} from './lib/resolve.ts';
 import {readProduct, type DocsJson} from './lib/source.ts';
 
@@ -274,8 +274,11 @@ for (const entry of manifest.products) {
             // A page that starts with a heading (a README, a card of a technical model) is titled by it.
             const heading = takeHeading(parsed.body);
             const data: Record<string, unknown> = {...parsed.data, ...(heading.title ? {title: heading.title} : {})};
+            const pumlOf = (path: string): string | undefined =>
+                /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(path) ? undefined : line.assets.get(posix.join(page.shown.lang, posix.dirname(page.id), path.replace(/\.svg$/, '.puml')))?.content;
+            const diagrams = switchDiagrams(heading.body, pumlOf, {group: ui(page.lang, 'diagramView'), drawing: ui(page.lang, 'diagramDrawing'), source: ui(page.lang, 'diagramSource')});
             if (!data.description) {
-                const described = firstParagraph(heading.body);
+                const described = firstParagraph(diagrams);
                 if (described) {
                     data.description = described;
                 }
@@ -284,7 +287,7 @@ for (const entry of manifest.products) {
             for (const key of ['id', 'name', 'actor', 'package', 'origin', 'sourceOfTruth', 'requirement', 'includes', 'extends']) {
                 delete data[key];
             }
-            const body = sizeImages(heading.body, page.shown.ext, sizeOf);
+            const body = sizeImages(diagrams, page.shown.ext, sizeOf);
             // The images a page points at by a relative path have their address only once the links are resolved.
             const rewrite = (text: string, to: string): string =>
                 sizeImages(resolveRelativeLinks(transformBody(text, to, assetBase), page.id, page.shown.lang, to, assetBase), page.shown.ext, sizeOf, `${assetBase}/`);

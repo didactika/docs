@@ -2,7 +2,7 @@
 /**
  * The foot of a page of the documentation: the previous and the next page of the version the reader is in (see src/routeData.ts), and
  * nothing else. The site foot is added after the content (see PageFrame.astro), and the pages have no "edit this page" link and no "last
- * updated", which Starlight would otherwise draw here.
+ * updated", which Starlight would otherwise draw here. It also loads the script of the diagrams of the page.
  */
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import {t} from '../lib/site';
@@ -18,3 +18,7 @@ const {prev, next} = pagination;
         </nav>
     )
 }
+
+<script>
+    import '../scripts/diagrams.ts';
+</script>

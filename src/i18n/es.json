@@ -120,5 +120,8 @@
   "moreTitle": "Más sobre Didactika",
   "moreText": "Todos los sitios, repositorios y servicios de Didactika, en un único listado.",
   "moreCta": "Ver todos los recursos",
-  "resources": "Recursos"
+  "resources": "Recursos",
+  "diagramView": "Vista del diagrama",
+  "diagramDrawing": "Diagrama",
+  "diagramSource": "Código UML"
 }
