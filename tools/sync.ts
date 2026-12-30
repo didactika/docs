@@ -244,7 +244,6 @@ for (const entry of manifest.products) {
 
     const newest = product.lines[product.lines.length - 1];
     const kindDir = KIND_DIR[docs.kind];
-    const branchOf = new Map(product.lines.map((line) => [line.id, line.branch]));
     if (product.component) {
         documented.add(product.component);
     }
@@ -298,7 +297,6 @@ for (const entry of manifest.products) {
                     ? {content: ui(page.lang, page.status === 'missing' ? 'translationMissing' : 'translationOutdated', {language: languages.find((l) => l.code === page.lang)!.name})}
                     : undefined;
             const extra = {
-                editUrl: `https://github.com/${entry.repo}/edit/${branchOf.get(page.shown.line)}/docs/${page.shown.path}`,
                 banner: note,
                 product: docs.slug,
                 line: line.id,

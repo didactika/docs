@@ -4,8 +4,9 @@
  * Starlight draws the structure of a page; this file gives it the look, and the components of src/components give it the header, the
  * title of a page, the footer and the home.
  *
- * Every page stands in one centered shell, --shell wide. The content of the header, the home, the lists, the documentation (navigation, text
- * and table of contents) and the foot start and end on the same two lines, --gutter inside it. The bars span the whole window.
+ * The bars and the content of the header span the whole window. The home, the lists and their foot stand in a centered shell, --shell wide.
+ * A page of the documentation has no side margins: the navigation is at the start of the window, the content next to it and the table of
+ * contents at the end, and its foot spans the window too. The foot of a short page stays at the bottom of the window.
  */
 
 @import '@fontsource/ibm-plex-sans/latin-400.css';
@@ -58,7 +59,7 @@
     --control-h: 2.25rem;
     --shell: 84rem;
     --gutter: 1.25rem;
-    --toc-w: 16rem;
+    --toc-w: 17rem;
     /* The accent of Didactika, which its own mark keeps on the pages that take the accent of an associated organization. */
     --host-accent: #0f766e;
 }
@@ -132,6 +133,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 html { scroll-padding-top: calc(var(--head-h) + 1rem); scrollbar-gutter: stable; }
+/* On the largest screens everything grows with the window, up to a quarter more. */
+@media (min-width: 120rem) { html { font-size: min(125%, 100% + (100vw - 120rem) * 0.0042); } }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 a { text-underline-offset: 0.2em; }
 ::selection { background: var(--accent-soft); color: var(--ink); }
@@ -147,28 +150,41 @@ a { text-underline-offset: 0.2em; }
 /* The lines of the navigation and of the table of contents run down to the foot, so the room above it is inside the frame. */
 .main-frame main { padding-bottom: 4rem; }
 .page + .d-footer { margin-top: 0; }
+/* The frame of a page of the documentation takes the room the foot leaves, so a short page ends at the bottom of the window. */
+body:has(> .page) { display: flex; flex-direction: column; min-height: 100vh; }
+body > .page { flex: 1 0 auto; min-height: 0; }
+:root[data-has-sidebar] .d-footer-in { max-width: none; }
 :root:not([data-has-sidebar]) .page > .main-frame { max-width: var(--shell); margin-inline: auto; }
 .content-panel { padding-inline: var(--gutter); }
 mobile-starlight-toc summary { padding-inline: var(--gutter); }
 
 @media (min-width: 50rem) {
-    :root[data-has-sidebar] .page {
-        --edge: max(0px, (100% - var(--shell)) / 2);
-        display: grid; grid-template-columns: var(--edge) var(--sl-sidebar-width) minmax(0, 1fr) var(--edge); grid-template-rows: auto 1fr;
-    }
+    :root[data-has-sidebar] .page { display: grid; grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr); grid-template-rows: auto 1fr; }
     :root[data-has-sidebar] .page > .header { grid-column: 1 / -1; }
-    .page > .sidebar { grid-column: 2; grid-row: 2; border-inline-end: 1px solid var(--line); }
-    :root[data-has-sidebar] .page > .main-frame { grid-column: 3; grid-row: 2; }
-    .sidebar .sidebar-pane { position: sticky; inset: auto; top: var(--head-h); width: 100%; height: calc(100vh - var(--head-h)); border: 0; }
+    /* The navigation and the table of contents give no height to their row: they take the one of the frame and scroll inside it. */
+    .page > .sidebar { grid-column: 1; grid-row: 2; contain: size; border-inline-end: 1px solid var(--line); }
+    :root[data-has-sidebar] .page > .main-frame { grid-column: 2; grid-row: 2; }
+    .sidebar .sidebar-pane { position: sticky; inset: auto; top: var(--head-h); width: 100%; height: 100%; max-height: calc(100vh - var(--head-h)); border: 0; }
     .content-panel { padding-inline: 2rem var(--gutter); }
     mobile-starlight-toc summary { padding-inline: 2rem var(--gutter); }
 }
 
 @media (min-width: 72rem) {
-    :root[data-has-toc] .content-panel { padding-inline: 2.5rem; }
-    .main-frame .right-sidebar-container { flex: none; width: var(--toc-w); margin: 0; border-inline-start: 1px solid var(--line); }
-    .main-frame .right-sidebar { position: sticky; top: var(--head-h); width: 100%; height: calc(100vh - var(--head-h)); padding: 0; border: 0; }
-    :root[data-has-toc] .main-frame .main-pane { flex: 1; width: auto; min-width: 0; --sl-content-margin-inline: auto; }
+    :root[data-has-sidebar] { --sl-content-width: 100rem; }
+    :root[data-has-sidebar] .content-panel { padding-inline: 2.5rem; }
+    :root[data-has-sidebar] .main-pane { --sl-content-margin-inline: 0; }
+    :root[data-has-sidebar] .main-pane .sl-container { max-width: var(--sl-content-width); }
+    :root[data-has-sidebar] .page > .main-frame { display: flex; flex-direction: column; }
+    :root[data-has-sidebar] .main-frame > div { flex: 1; }
+    /* The column of the content stops growing at its widest; what is left goes to the table of contents. */
+    :root[data-has-toc] .main-frame .main-pane { flex: 0 1 calc(var(--sl-content-width) + 5rem); width: auto; min-width: 0; }
+    .main-frame .right-sidebar-container { flex: 1 0 var(--toc-w); width: auto; margin: 0; contain: size; border-inline-start: 1px solid var(--line); }
+    .main-frame .right-sidebar { position: sticky; top: var(--head-h); width: 100%; height: 100%; max-height: calc(100vh - var(--head-h)); padding: 0; border: 0; }
+    /* Lines of text keep a readable length; code, tables, diagrams, callouts, cards, screens and the pager take the column. */
+    :root[data-has-sidebar] .d-title h1,
+    :root[data-has-sidebar] .sl-markdown-content :is(p, ul, ol, dl, blockquote):not(.not-content *, .d-path *, :has(> img, > a > img, pre, table, figure, video)) { max-width: 60rem; }
+    /* Padding and not a width, so the line above a section still crosses the column. */
+    :root[data-has-sidebar] .sl-markdown-content .sl-heading-wrapper { padding-inline-end: max(0px, 100% - 60rem); }
     .right-sidebar-panel { padding-inline: 1.25rem var(--gutter); }
     .right-sidebar-panel .sl-container { width: auto; }
 }
@@ -176,7 +192,7 @@ mobile-starlight-toc summary { padding-inline: var(--gutter); }
 /* ------------------------------------------------------------------ header ---- */
 
 .d-head {
-    display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: var(--shell); height: 100%; margin-inline: auto; padding-inline: var(--gutter);
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; height: 100%; padding-inline: var(--gutter);
 }
 .d-brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .d-brand .d-wordmark { display: grid; line-height: 1.05; }
@@ -618,6 +634,7 @@ a.d-chip:hover { color: var(--ink); }
     .page > .header, .d-head, .d-footer, .d-pager, mobile-starlight-toc, .d-diagram-bar, .d-diagram [data-view='source'] { display: none; }
     .d-diagram [data-view='drawing'][data-covered] { visibility: visible; }
     .d-diagram .d-diagram-views { min-height: 0; }
+    body:has(> .page) { display: block; min-height: 0; }
     .page { display: block !important; }
     .page > .main-frame { padding: 0; }
     /* On paper a table takes the width of the page and breaks its words only where they do not fit. */
