@@ -801,5 +801,17 @@ dialog.d-search { margin-top: calc(5rem + var(--safe-top)); max-height: min(34re
 .d-install[hidden] { display: none; }
 .d-install-btn { background: var(--panel); cursor: pointer; }
 .d-install-hint { margin: 0; color: var(--muted); font-size: 0.8rem; }
+/* In the foot the entry ends the row of the associated organizations; its hint takes a line of its own under it. */
+.d-foot-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
+.d-foot-sub:not(:has(> :not([hidden]))) { display: none; }
+.d-foot-sub .d-install:not([hidden]) { display: contents; }
+.d-foot-sub .d-install-btn { height: var(--control-h); margin-inline-start: auto; padding-block: 0; }
+.d-foot-sub .d-foot-orgs ~ .d-install .d-install-btn { margin-block: calc((1.5rem - var(--control-h)) / 2); }
+.d-foot-sub .d-install-hint { flex-basis: 100%; text-align: end; }
+@media (max-width: 40rem) {
+    .d-foot-sub { flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+    .d-foot-sub .d-install-btn, .d-foot-sub .d-foot-orgs ~ .d-install .d-install-btn { margin: 0; }
+    .d-foot-sub .d-install-hint { flex-basis: auto; margin-top: -0.6rem; text-align: start; }
+}
 .d-side-install { display: none; }
 @media (max-width: 49.99rem) { .d-side-install { display: block; } }
