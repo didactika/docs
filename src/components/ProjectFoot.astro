@@ -72,21 +72,22 @@ const avatar = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}s
             </span>
         </div>
 
-        {
-            organizations.length > 0 && (
-                <div class="d-foot-orgs">
-                    <span class="d-collabs-label">{t(lang, 'associated')}</span>
-                    {organizations.map((associate) => (
-                        <a href={associate.url}>
-                            <img src={associate.mark} alt="" width="32" height="24" loading="lazy" />
-                            {associate.name}
-                        </a>
-                    ))}
-                </div>
-            )
-        }
-
-        <Install lang={lang} />
+        <div class="d-foot-sub">
+            {
+                organizations.length > 0 && (
+                    <div class="d-foot-orgs">
+                        <span class="d-collabs-label">{t(lang, 'associated')}</span>
+                        {organizations.map((associate) => (
+                            <a href={associate.url}>
+                                <img src={associate.mark} alt="" width="32" height="24" loading="lazy" />
+                                {associate.name}
+                            </a>
+                        ))}
+                    </div>
+                )
+            }
+            <Install lang={lang} />
+        </div>
 
         <div class="d-footer-bar">
             <span>{owner ? `© ${owner.name} · ${license}` : `© ${organization.login} · GPL-3.0-or-later`}</span>
