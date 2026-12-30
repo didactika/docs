@@ -73,6 +73,10 @@
       "kind": "package"
     },
     {
+      "repo": "didactika/git-wrapped",
+      "kind": "service"
+    },
+    {
       "repo": "didactika/file-manager-service",
       "kind": "service"
     },
